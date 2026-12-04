@@ -34,7 +34,7 @@ end
 50.times { Supplier.create(name: Faker::Lorem.word, account_id: 1) }
 
 puts 'Stock'
-FactoryBot.create_list(:stock, 500)
+FactoryBot.create_list(:stock, 60)
 
 Product.update_all(account_id: user.account.id)
 

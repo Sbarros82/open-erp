@@ -8,20 +8,23 @@
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
-  <title>Purple Stock</title>
+  <title>Snap.Erp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <%= stylesheet_link_tag 'application', media: 'all', 'data-turbo-track': 'reload' %>
   <%= stylesheet_link_tag 'mobile', media: 'all', 'data-turbo-track': 'reload' if platform.mobile_app? %>
 
   <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
 
-  <link rel="icon" href="https://purple-stock.s3-sa-east-1.amazonaws.com/favicon_purple.ico"/>
+  <link rel="icon" href="https://snap.ia.br/favicon.ico"/>
   <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.css">
   <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/select2@4.0.12/dist/css/select2.min.css"/>
 
 </head>
 
-<body>
+<body class="snap-auth">
 <div id="app">
   <section class="section">
     <div class="container mt-5">
@@ -29,7 +32,9 @@
         <div class="col-12 col-sm-8 offset-sm-2 col-md-6 offset-md-3 col-lg-6 offset-lg-3 col-xl-4 offset-xl-4">
 
           <div class="login-brand">
-            <%= image_tag('purple-logo.png', alt: 'logo', width: 100, class: 'shadow-light rounded-circle') %>
+            <%= image_tag('https://snap.ia.br/logo.png', alt: 'Snap.Erp') %>
+            <span class="snap-brand-name">Snap<span>.Erp</span></span>
+            <span class="snap-tagline">Gestão financeira e compras · SNAP.IA</span>
           </div>
 
           <%= yield %>

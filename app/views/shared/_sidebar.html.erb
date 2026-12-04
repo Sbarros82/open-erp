@@ -2,11 +2,17 @@
   <div class="main-sidebar sidebar-style-2">
     <aside id="sidebar-wrapper">
       <div class="sidebar-brand">
-        <%= link_to current_user.account.company_name, root_path %>
+        <%= link_to root_path do %>
+          <%= image_tag('https://snap.ia.br/logo.png', alt: 'Snap.Erp', class: 'snap-logo') %>
+          <span class="snap-brand-name">Snap<span>.Erp</span></span>
+        <% end %>
       </div>
       <div class="sidebar-brand sidebar-brand-sm">
-        <%= link_to 'OP', root_path %>
+        <%= link_to root_path do %>
+          <%= image_tag('https://snap.ia.br/logo.png', alt: 'Snap.Erp', class: 'snap-logo') %>
+        <% end %>
       </div>
+      <div class="snap-company"><%= current_user.account.company_name %></div>
       <ul class="sidebar-menu" data-controller="sidebar">
         <% if account_policy_enabled? %>
           <li class="menu-header">Gerencial</li>

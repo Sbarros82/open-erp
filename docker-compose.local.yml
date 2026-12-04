@@ -31,6 +31,7 @@ services:
     environment:
       CONFIG: development
       RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:postgres@database:5432/inventory-control_development
       DATABASE_HOST: database
       DATABASE_USER: postgres
       DATABASE_PASSWORD: postgres

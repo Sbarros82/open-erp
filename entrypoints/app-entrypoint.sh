@@ -27,9 +27,8 @@ fi
 export RAILS_ENV=$CONFIG
 
 if [ $DEPLOY_DATABASE = true ]; then
-    bundle exec rails db:create
-    bundle exec rails db:schema:load
-    bundle exec rails db:migrate
+    # cria o banco na primeira vez e so aplica migracoes depois (nao apaga dados)
+    bundle exec rails db:prepare
 fi
 
 if [ $PERFORM_TESTS = true ]; then

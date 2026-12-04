@@ -352,6 +352,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_03_193444) do
     t.bigint "supplier_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "account_id"
+    t.index ["account_id"], name: "index_purchases_on_account_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
 
