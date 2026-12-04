@@ -10,9 +10,9 @@ services:
       - "3000:3000"
     env_file: .env
     environment:
-      CONFIG: test
+      CONFIG: development
       DEPLOY_DATABASE: true
-      PERFORM_TESTS: true
+      PERFORM_TESTS: false
       START_APP: true
     volumes:
       - ./log:/app/log
