@@ -1,0 +1,26 @@
+<%= form_with model: @bank_account, url: (@bank_account.persisted? ? finance_bank_account_path(@bank_account) : finance_bank_accounts_path), scope: :finance_bank_account, data: { turbo: false } do |f| %>
+  <%= render 'finance/shared/errors', record: @bank_account %>
+  <div class="row">
+    <div class="col-md-6 mb-3"><%= f.label :name, 'Nome (como aparece no sistema)', class: 'form-label' %><%= f.text_field :name, class: 'form-control', placeholder: 'Cora - conta PJ' %></div>
+    <div class="col-md-2 mb-3"><%= f.label :bank_code, 'Cód. banco', class: 'form-label' %><%= f.text_field :bank_code, class: 'form-control', placeholder: '403' %></div>
+    <div class="col-md-4 mb-3"><%= f.label :bank_name, 'Banco', class: 'form-label' %><%= f.text_field :bank_name, class: 'form-control', placeholder: 'Cora SCD' %></div>
+    <div class="col-md-3 mb-3"><%= f.label :agency, 'Agência', class: 'form-label' %><%= f.text_field :agency, class: 'form-control' %></div>
+    <div class="col-md-3 mb-3"><%= f.label :account_number, 'Conta', class: 'form-label' %><%= f.text_field :account_number, class: 'form-control' %></div>
+    <div class="col-md-3 mb-3"><%= f.label :active, 'Situação', class: 'form-label' %><%= f.select :active, [['Ativa', true], ['Inativa', false]], {}, class: 'form-select' %></div>
+  </div>
+  <% if @bank_account.new_record? %>
+    <hr>
+    <div class="row">
+      <div class="col-md-3 mb-3"><%= f.label :opening_balance, 'Saldo inicial (R$)', class: 'form-label' %><%= f.number_field :opening_balance, step: '0.01', class: 'form-control' %></div>
+      <div class="col-md-3 mb-3"><%= f.label :opening_date, 'Data do saldo inicial', class: 'form-label' %><%= f.date_field :opening_date, class: 'form-control' %></div>
+      <div class="col-md-6 mb-3">
+        <%= f.label :chart_account_id, 'Conta contábil', class: 'form-label' %>
+        <%= f.select :chart_account_id, chart_account_options(Finance::ChartAccount.analytic.active.where(kind: 'asset').ordered),
+                     { include_blank: 'Criar automaticamente em 1.1.02 Bancos conta movimento' }, class: 'form-select' %>
+      </div>
+    </div>
+    <p class="text-muted small">O saldo inicial gera um lançamento no lote 009000 contra 3.2 Lucros ou prejuízos acumulados.</p>
+  <% end %>
+  <%= f.submit 'Salvar', class: 'btn btn-primary' %>
+  <%= link_to 'Cancelar', finance_bank_accounts_path, class: 'btn btn-light' %>
+<% end %>

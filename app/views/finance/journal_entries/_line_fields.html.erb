@@ -1,0 +1,12 @@
+<tr class="nested-fields journal-line">
+  <td style="min-width: 280px">
+    <%= f.select :chart_account_id, chart_account_options, { include_blank: 'Selecione a conta' }, class: 'form-select form-select-sm' %>
+  </td>
+  <td style="min-width: 160px">
+    <%= f.select :cost_center_id, Finance::CostCenter.active.ordered.map { |c| [c.label, c.id] }, { include_blank: '—' }, class: 'form-select form-select-sm' %>
+  </td>
+  <td style="width: 140px"><%= f.number_field :debit, step: '0.01', min: 0, class: 'form-control form-control-sm text-end js-debit', value: (f.object.debit.to_d.zero? ? nil : f.object.debit) %></td>
+  <td style="width: 140px"><%= f.number_field :credit, step: '0.01', min: 0, class: 'form-control form-control-sm text-end js-credit', value: (f.object.credit.to_d.zero? ? nil : f.object.credit) %></td>
+  <td><%= f.text_field :memo, class: 'form-control form-control-sm', placeholder: 'Complemento' %></td>
+  <td class="text-end"><%= link_to_remove_association icon('fas fa-times'), f, class: 'btn btn-sm btn-outline-danger', title: 'Remover linha' %></td>
+</tr>

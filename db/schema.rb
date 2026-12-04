@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -150,6 +150,59 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
     t.integer "feature_key", default: 0, null: false
   end
 
+  create_table "finance_accounting_periods", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.integer "year", null: false
+    t.integer "month", null: false
+    t.boolean "closed", default: false, null: false
+    t.datetime "closed_at"
+    t.bigint "closed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "year", "month"], name: "idx_finance_periods_account_year_month", unique: true
+  end
+
+  create_table "finance_bank_accounts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "chart_account_id", null: false
+    t.string "name", null: false
+    t.string "bank_code"
+    t.string "bank_name"
+    t.string "agency"
+    t.string "account_number"
+    t.decimal "opening_balance", precision: 14, scale: 2, default: "0.0", null: false
+    t.date "opening_date"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_finance_bank_accounts_on_account_id"
+    t.index ["chart_account_id"], name: "index_finance_bank_accounts_on_chart_account_id"
+  end
+
+  create_table "finance_chart_accounts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "parent_id"
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.boolean "analytic", default: true, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "code"], name: "index_finance_chart_accounts_on_account_id_and_code", unique: true
+    t.index ["parent_id"], name: "index_finance_chart_accounts_on_parent_id"
+  end
+
+  create_table "finance_cost_centers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "code", null: false
+    t.string "name", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "code"], name: "index_finance_cost_centers_on_account_id_and_code", unique: true
+  end
+
   create_table "finance_data", force: :cascade do |t|
     t.date "date"
     t.decimal "income"
@@ -157,6 +210,39 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
     t.decimal "fixed_amount"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "finance_journal_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.integer "number", null: false
+    t.date "date", null: false
+    t.string "lot", default: "000001", null: false
+    t.string "description", null: false
+    t.string "status", default: "posted", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.bigint "reversal_of_id"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "date"], name: "index_finance_journal_entries_on_account_id_and_date"
+    t.index ["account_id", "number"], name: "index_finance_journal_entries_on_account_id_and_number", unique: true
+    t.index ["reversal_of_id"], name: "index_finance_journal_entries_on_reversal_of_id"
+    t.index ["source_type", "source_id"], name: "index_finance_journal_entries_on_source_type_and_source_id"
+  end
+
+  create_table "finance_journal_lines", force: :cascade do |t|
+    t.bigint "journal_entry_id", null: false
+    t.bigint "chart_account_id", null: false
+    t.bigint "cost_center_id"
+    t.decimal "debit", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "credit", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "memo"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chart_account_id"], name: "index_finance_journal_lines_on_chart_account_id"
+    t.index ["cost_center_id"], name: "index_finance_journal_lines_on_cost_center_id"
+    t.index ["journal_entry_id"], name: "index_finance_journal_lines_on_journal_entry_id"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -602,6 +688,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
   add_foreign_key "accounts", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "finance_bank_accounts", "finance_chart_accounts", column: "chart_account_id"
+  add_foreign_key "finance_chart_accounts", "finance_chart_accounts", column: "parent_id"
+  add_foreign_key "finance_journal_lines", "finance_chart_accounts", column: "chart_account_id"
+  add_foreign_key "finance_journal_lines", "finance_cost_centers", column: "cost_center_id"
+  add_foreign_key "finance_journal_lines", "finance_journal_entries", column: "journal_entry_id"
   add_foreign_key "group_products", "groups"
   add_foreign_key "group_products", "products"
   add_foreign_key "production_products", "productions"

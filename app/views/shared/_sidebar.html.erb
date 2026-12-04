@@ -14,6 +14,32 @@
       </div>
       <div class="snap-company"><%= current_user.account.company_name %></div>
       <ul class="sidebar-menu" data-controller="sidebar">
+        <li class="menu-header">Financeiro</li>
+        <%= render 'shared/sidebar_dropdown', title: 'Contabilidade', icon: 'fas fa-balance-scale' do %>
+          <li class="<%= 'active' if controller_path == 'finance/journal_entries' %>">
+            <%= link_to 'Lançamentos', finance_journal_entries_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/reports' && action_name == 'ledger' %>">
+            <%= link_to 'Razão', finance_ledger_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/reports' && action_name == 'trial_balance' %>">
+            <%= link_to 'Balancete', finance_trial_balance_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/accounting_periods' %>">
+            <%= link_to 'Calendário contábil', finance_accounting_periods_path, class: 'nav-link' %>
+          </li>
+        <% end %>
+        <%= render 'shared/sidebar_dropdown', title: 'Cadastros financeiros', icon: 'fas fa-university' do %>
+          <li class="<%= 'active' if controller_path == 'finance/chart_accounts' %>">
+            <%= link_to 'Plano de contas', finance_chart_accounts_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/cost_centers' %>">
+            <%= link_to 'Centros de custo', finance_cost_centers_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/bank_accounts' %>">
+            <%= link_to 'Bancos e caixas', finance_bank_accounts_path, class: 'nav-link' %>
+          </li>
+        <% end %>
         <% if account_policy_enabled? %>
           <li class="menu-header">Gerencial</li>
           <%= render 'shared/sidebar_dropdown', title: t("dashboards.title"), icon: 'fas fa-tachometer-alt' do %>

@@ -1,0 +1,32 @@
+<%= form_with model: @chart_account, url: (@chart_account.persisted? ? finance_chart_account_path(@chart_account) : finance_chart_accounts_path), scope: :finance_chart_account, data: { turbo: false } do |f| %>
+  <%= render 'finance/shared/errors', record: @chart_account %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= f.label :parent_id, 'Conta superior', class: 'form-label' %>
+      <%= f.select :parent_id, Finance::ChartAccount.synthetic.ordered.where.not(id: @chart_account.id).map { |a| [a.label, a.id] },
+                   { include_blank: '— nenhuma (conta de 1º nível) —' }, class: 'form-select' %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :code, 'Código', class: 'form-label' %>
+      <%= f.text_field :code, class: 'form-control', placeholder: '5.4.09' %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :kind, 'Tipo', class: 'form-label' %>
+      <%= f.select :kind, Finance::ChartAccount::KINDS.invert, {}, class: 'form-select' %>
+    </div>
+    <div class="col-md-6 mb-3">
+      <%= f.label :name, 'Nome da conta', class: 'form-label' %>
+      <%= f.text_field :name, class: 'form-control' %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :analytic, 'Classe', class: 'form-label' %>
+      <%= f.select :analytic, [['Analítica (recebe lançamentos)', true], ['Sintética (agrupa contas)', false]], {}, class: 'form-select' %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :active, 'Situação', class: 'form-label' %>
+      <%= f.select :active, [['Ativa', true], ['Inativa', false]], {}, class: 'form-select' %>
+    </div>
+  </div>
+  <%= f.submit 'Salvar', class: 'btn btn-primary' %>
+  <%= link_to 'Cancelar', finance_chart_accounts_path, class: 'btn btn-light' %>
+<% end %>

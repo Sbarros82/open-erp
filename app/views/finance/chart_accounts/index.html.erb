@@ -1,0 +1,55 @@
+<%= render 'finance/shared/header', title: 'Plano de contas',
+           subtitle: 'Contas sintéticas agrupam; só as analíticas recebem lançamentos.',
+           actions: capture { link_to('Nova conta', new_finance_chart_account_path, class: 'btn btn-primary') } %>
+
+<div class="section-body">
+  <% if @chart_accounts.empty? %>
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <h5>Nenhuma conta cadastrada</h5>
+        <p class="text-muted">Comece pelo plano de contas padrão para clínicas: ativo, passivo, patrimônio líquido, receitas e despesas, já com centros de custo.</p>
+        <%= button_to 'Instalar plano de contas padrão', install_template_finance_chart_accounts_path, class: 'btn btn-primary', form: { data: { turbo: false } } %>
+      </div>
+    </div>
+  <% else %>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Código</th><th>Conta</th><th>Tipo</th><th>Natureza</th><th>Classe</th><th>Situação</th><th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @chart_accounts.each do |acc| %>
+                <tr class="<%= 'fw-bold' unless acc.analytic? %>">
+                  <td class="text-nowrap"><%= acc.code %></td>
+                  <td style="padding-left: <%= 8 + (acc.level - 1) * 18 %>px"><%= acc.name %></td>
+                  <td><%= acc.kind_label %></td>
+                  <td><%= acc.nature_label %></td>
+                  <td><span class="badge" style="<%= acc.analytic? ? 'background:#eef3fa;color:#334155' : 'background:#16233f;color:#fff' %>"><%= acc.analytic? ? 'Analítica' : 'Sintética' %></span></td>
+                  <td><%= acc.active? ? 'Ativa' : tag.span('Inativa', class: 'text-muted') %></td>
+                  <td class="text-end text-nowrap">
+                    <% unless acc.analytic? %>
+                      <%= link_to icon('fas fa-plus'), new_finance_chart_account_path(parent_id: acc.id), class: 'btn btn-sm btn-outline-primary', title: 'Nova conta filha' %>
+                    <% end %>
+                    <% if acc.analytic? %>
+                      <%= link_to icon('fas fa-book'), finance_ledger_path(chart_account_id: acc.id), class: 'btn btn-sm btn-outline-secondary', title: 'Razão' %>
+                    <% end %>
+                    <%= link_to icon('fas fa-pencil-alt'), edit_finance_chart_account_path(acc), class: 'btn btn-sm btn-outline-secondary', title: 'Editar' %>
+                    <% unless @used_ids.include?(acc.id) %>
+                      <%= link_to icon('fas fa-trash'), finance_chart_account_path(acc), class: 'btn btn-sm btn-outline-danger', title: 'Excluir',
+                                  data: { turbo_method: :delete, turbo_confirm: "Excluir a conta #{acc.label}?" } %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <%= button_to 'Completar com o plano padrão', install_template_finance_chart_accounts_path, class: 'btn btn-sm btn-outline-secondary mt-2', form: { data: { turbo: false } } %>
+      </div>
+    </div>
+  <% end %>
+</div>
