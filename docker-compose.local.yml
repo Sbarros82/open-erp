@@ -1,0 +1,46 @@
+# Ambiente local para testar o Open ERP no Windows (Docker Desktop)
+# Uso: docker compose -f docker-compose.local.yml up --build
+name: open-erp
+
+services:
+  database:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.0.2
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      CONFIG: development
+      RAILS_ENV: development
+      DATABASE_HOST: database
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+      DEPLOY_DATABASE: "true"
+      PERFORM_TESTS: "false"
+      START_APP: "true"
+    volumes:
+      - ./log:/app/log
+
+volumes:
+  db_data:

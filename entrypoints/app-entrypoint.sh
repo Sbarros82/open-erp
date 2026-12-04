@@ -6,7 +6,7 @@ if [ -f tmp/pids/server.pid ]; then
   rm tmp/pids/server.pid
 fi
 
-if [ -n "$DATABASE_URL"]; then
+if [ -z "$DATABASE_HOST" ] && [ -z "$DATABASE_URL" ]; then
     echo "É necessário informar a a string de conexão com o banco de dados através da variável DATABASE_URL"
     echo "Tente iniciar o container usando --env DATABASE_URL=<string de conexão>"
     echo "A string de conexão precisa estar no seguinte formato: postgres://<nome do usuário>:<senha do usuário>@<host>:<porta>/<nome do banco>"
@@ -15,7 +15,7 @@ if [ -n "$DATABASE_URL"]; then
     exit 1
 fi
 
-if [ -n "$REDIS_URL"]; then
+if [ -z "$REDIS_URL" ]; then
     echo "É necessário informar a a string de conexão com o Redis através da variável REDIS_URL"
     echo "Tente iniciar o container usando --env REDIS_URL=<string de conexão>"
     echo "A string de conexão precisa estar no seguinte formato: redis://<nome do usuário>:<senha do usuário>@<host>:<porta>/<número do banco>"
