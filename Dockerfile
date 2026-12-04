@@ -2,40 +2,40 @@ FROM ruby:3.3.4
 
 ENV DATABASE_URL=
 ENV REDIS_URL=
-
-RUN apt-get update
-RUN apt-get -y upgrade
-RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&\
-    apt-get install -y nodejs
-RUN npm install --global yarn@1.22
+ENV BUNDLE_JOBS=4 \
+    BUNDLE_RETRY=3
 
 LABEL maintainer="gilcierweb@gmail.com"
 
+# Node 22 + yarn (sem apt-get upgrade: era o passo que gastava ~4 min a toa)
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install -y --no-install-recommends nodejs && \
+    rm -rf /var/lib/apt/lists/* && \
+    npm install --global yarn@1.22
+
 WORKDIR /app
 
-RUN bundle config build.nokogiri --use-system-libraries
+# Gems: instaladas em paralelo; nokogiri usa a versao pre-compilada (bem mais rapido)
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
 COPY package.json yarn.lock ./
-RUN yarn install --check-files
+RUN yarn config set ignore-engines true && yarn install --check-files --network-timeout 600000
 
 COPY . ./
 
-RUN yarn run build
+RUN mkdir -p tmp/pids log && yarn run build
 
-# Executa a criação/atualização do Banco de Dados
+# Executa a criacao/atualizacao do Banco de Dados
 ENV DEPLOY_DATABASE=false
 
 # Executa os testes
 ENV PERFORM_TESTS=false
 
-# Inicia a aplicação
+# Inicia a aplicacao
 ENV START_APP=true
 
-# Para Configuration Management
-# Será o valor atribuído à variável RAILS_ENV
-# Por padrão, assume o valor `development`
+# Valor atribuido a RAILS_ENV (padrao: development)
 ENV CONFIG=development
 
 ENTRYPOINT ["./entrypoints/app-entrypoint.sh"]

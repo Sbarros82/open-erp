@@ -13,7 +13,7 @@ Rails.logger.debug 'Module User'
 user = FactoryBot.create(:user, password: '123456', email: 'fashion.store@email.com')
 FactoryBot.create(:user, password: '123456', email: 'stock@email.com')
 
-FactoryBot.create(:bling_datum, account_id: 1, expires_at: (Time.zone.now + 3.days),
+FactoryBot.create(:bling_datum, account_id: user.account.id, expires_at: (Time.zone.now + 3.days),
                                 access_token: ENV['ACCESS_TOKEN'], refresh_token: ENV['REFRESH_TOKEN'])
 
 Rails.logger.debug 'Flag first account with bling feature'
@@ -26,16 +26,17 @@ user.account.account_features.first.update(is_enabled: true)
 
 Rails.logger.debug 'Categories'
 50.times { FactoryBot.create(:category, name: Faker::Lorem.word) }
-50.times { Category.create(name: Faker::Lorem.word, account_id: 1) }
+50.times { Category.create(name: Faker::Lorem.word, account_id: user.account.id) }
 50.times do
   Customer.create(name: Faker::Name.name, email: Faker::Internet.email, phone: Faker::PhoneNumber.phone_number,
-                  cpf: Faker::Number.number(digits: 11), account_id: 1)
+                  cpf: Faker::Number.number(digits: 11), account_id: user.account.id)
 end
-50.times { Supplier.create(name: Faker::Lorem.word, account_id: 1) }
+50.times { Supplier.create(name: Faker::Lorem.word, account_id: user.account.id) }
 
 puts 'Stock'
-FactoryBot.create_list(:stock, 500)
+FactoryBot.create_list(:stock, 60)
 
 Product.update_all(account_id: user.account.id)
+Stock.update_all(account_id: user.account.id)
 
 # 50.times { Post.create(title: Faker::Lorem.word,content: Faker::Lorem.sentence(word_count: 3, supplemental: true, random_words_to_add: 4), status: true) }

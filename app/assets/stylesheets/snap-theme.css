@@ -1,0 +1,150 @@
+/*
+ * Snap.Erp — tema visual da SNAP.IA (snap.ia.br)
+ * Azul-marinho de fundo, azul Snap nos destaques, fonte Inter.
+ */
+:root {
+  --snap-navy: #090f20;
+  --snap-navy-2: #0f1a33;
+  --snap-navy-3: #16233f;
+  --snap-blue: #0875ef;
+  --snap-blue-dark: #0663cc;
+  --snap-blue-light: #87bbff;
+  --snap-line: rgba(255, 255, 255, 0.12);
+  --snap-bg: #f4f7fb;
+  --snap-text: #0f172a;
+  --snap-muted: #64748b;
+}
+
+body,
+.btn,
+.form-control,
+.form-select,
+.dropdown-menu,
+h1, h2, h3, h4, h5, h6,
+.section .section-header h1 {
+  font-family: 'Inter', 'Inter Fallback', Arial, sans-serif !important;
+}
+
+body { background-color: var(--snap-bg); color: var(--snap-text); }
+
+/* Faixa superior */
+.navbar-bg {
+  background: linear-gradient(135deg, var(--snap-navy) 0%, var(--snap-navy-2) 60%, #0b2a5c 100%);
+}
+.navbar .nav-link,
+.navbar .nav-link-user { color: #fff !important; }
+.navbar .form-select {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--snap-line);
+  color: #fff;
+}
+.navbar .form-select option { color: var(--snap-text); }
+
+/* Barra lateral escura */
+.main-sidebar { background-color: var(--snap-navy) !important; box-shadow: none; }
+.main-sidebar .sidebar-brand {
+  border-bottom: 1px solid var(--snap-line);
+  height: 64px;
+  line-height: 64px;
+}
+.main-sidebar .sidebar-brand a {
+  color: #fff !important;
+  text-transform: none;
+  letter-spacing: .2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+.main-sidebar .sidebar-brand img.snap-logo { width: 32px; height: 32px; border-radius: 8px; }
+.main-sidebar .sidebar-brand .snap-brand-name span { color: var(--snap-blue-light); }
+.main-sidebar .sidebar-brand-sm img.snap-logo { width: 30px; height: 30px; border-radius: 8px; vertical-align: middle; }
+.main-sidebar .snap-company {
+  color: var(--snap-blue-light);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: .4px;
+  padding: 8px 15px 4px;
+  text-transform: uppercase;
+}
+.main-sidebar .sidebar-menu li.menu-header { color: #5b6b89; }
+.main-sidebar .sidebar-menu li a { color: #c3cde0; }
+.main-sidebar .sidebar-menu li a i { color: #7f8fb0; }
+.main-sidebar .sidebar-menu li a:hover,
+.main-sidebar .sidebar-menu li.active > ul.dropdown-menu li a:hover {
+  background-color: var(--snap-navy-3) !important;
+  color: #fff;
+}
+.main-sidebar .sidebar-menu li.active a,
+.main-sidebar .sidebar-menu li.active ul.dropdown-menu {
+  background-color: var(--snap-navy-2) !important;
+  color: #fff;
+}
+.main-sidebar .sidebar-menu li.active > a { border-left: 3px solid var(--snap-blue); }
+.main-sidebar .sidebar-menu li.active > a i { color: var(--snap-blue-light); }
+.main-sidebar .sidebar-menu li ul.dropdown-menu li a { color: #9aa7c2; }
+.main-sidebar .sidebar-menu li ul.dropdown-menu li.active > a,
+.main-sidebar .sidebar-menu li ul.dropdown-menu li a:hover { color: #fff !important; }
+body.sidebar-mini .main-sidebar .sidebar-menu > li ul.dropdown-menu { background-color: var(--snap-navy-2) !important; }
+
+/* Botões e destaques */
+.btn-primary,
+.btn-primary:not(:disabled):not(.disabled) {
+  background-color: var(--snap-blue) !important;
+  border-color: var(--snap-blue) !important;
+  box-shadow: 0 2px 8px rgba(8, 117, 239, 0.25) !important;
+  border-radius: 7px;
+}
+.btn-primary:hover,
+.btn-primary:focus { background-color: var(--snap-blue-dark) !important; border-color: var(--snap-blue-dark) !important; }
+.btn { border-radius: 7px; }
+a { color: var(--snap-blue); }
+a:hover { color: var(--snap-blue-dark); }
+.text-primary { color: var(--snap-blue) !important; }
+.bg-primary, .badge-primary { background-color: var(--snap-blue) !important; }
+.page-item.active .page-link { background-color: var(--snap-blue); border-color: var(--snap-blue); }
+
+/* Cartões */
+.card,
+.section .section-header {
+  border-radius: 12px;
+  border: 1px solid #e3e9f2;
+  box-shadow: 0 1px 3px rgba(9, 15, 32, 0.06);
+}
+.section .section-header h1 { color: var(--snap-navy); font-weight: 700; }
+.table thead th { background-color: #eef3fa; color: #334155; }
+
+/* Rodapé */
+.main-footer, .simple-footer { color: var(--snap-muted); }
+.main-footer a, .simple-footer a { color: var(--snap-blue); font-weight: 600; }
+
+/* Tela de login */
+body.snap-auth {
+  background: radial-gradient(1200px 600px at 20% 0%, #0b2a5c 0%, var(--snap-navy) 55%) fixed;
+  color: #e7edf7;
+}
+body.snap-auth .login-brand { margin: 40px 0 20px; text-align: center; color: #fff; }
+body.snap-auth .login-brand img { width: 84px; height: 84px; border-radius: 18px; }
+body.snap-auth .login-brand .snap-brand-name {
+  display: block;
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+body.snap-auth .login-brand .snap-brand-name span { color: var(--snap-blue-light); }
+body.snap-auth .login-brand .snap-tagline { display: block; font-size: 13px; color: var(--snap-blue-light); margin-top: 4px; }
+body.snap-auth .card { background-color: #0f1a33; border: 1px solid var(--snap-line); color: #e7edf7; }
+body.snap-auth .card .card-header h4 { color: #fff; }
+body.snap-auth .form-control {
+  background-color: #0b1428;
+  border-color: #23324f;
+  color: #fff;
+}
+body.snap-auth label, body.snap-auth .custom-control-label, body.snap-auth .form-check-label { color: #c3cde0; }
+body.snap-auth a { color: var(--snap-blue-light); }
+
+/* O tema base deixa a marca do login em maiúsculas; a marca é "Snap.Erp" */
+body.snap-auth .login-brand,
+body.snap-auth .login-brand .snap-brand-name,
+body.snap-auth .login-brand .snap-tagline { text-transform: none; letter-spacing: .2px; }
