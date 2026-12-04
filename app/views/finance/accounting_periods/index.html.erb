@@ -1,0 +1,33 @@
+<%= render 'finance/shared/header', title: 'Calendário contábil',
+           subtitle: 'Feche o mês depois da conferência: períodos fechados não aceitam lançamentos nem estornos.' %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <%= link_to '‹', finance_accounting_periods_path(year: @year - 1), class: 'btn btn-sm btn-outline-secondary' %>
+      <strong><%= @year %></strong>
+      <%= link_to '›', finance_accounting_periods_path(year: @year + 1), class: 'btn btn-sm btn-outline-secondary' %>
+    </div>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Mês</th><th>Lançamentos</th><th>Situação</th><th>Fechado em</th><th class="text-end"></th></tr></thead>
+      <tbody>
+        <% @periods.each do |p| %>
+          <tr>
+            <td><%= p.label %></td>
+            <td><%= @counts[p.month] || 0 %></td>
+            <td><span class="badge <%= p.closed? ? 'bg-secondary' : 'bg-success' %>"><%= p.closed? ? 'Fechado' : 'Aberto' %></span></td>
+            <td class="small text-muted"><%= p.closed_at && "#{l(p.closed_at, format: :short)}#{" por #{p.closed_by.email}" if p.closed_by}" %></td>
+            <td class="text-end">
+              <% if p.closed? %>
+                <%= button_to 'Reabrir', reopen_finance_accounting_periods_path(year: p.year, month: p.month), class: 'btn btn-sm btn-outline-secondary',
+                              form: { data: { turbo: false }, onsubmit: "return confirm('Reabrir #{p.label}? Lançamentos voltam a ser permitidos.')" } %>
+              <% else %>
+                <%= button_to 'Fechar', close_finance_accounting_periods_path(year: p.year, month: p.month), class: 'btn btn-sm btn-outline-primary',
+                              form: { data: { turbo: false }, onsubmit: "return confirm('Fechar #{p.label}?')" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div></div>
+</div>

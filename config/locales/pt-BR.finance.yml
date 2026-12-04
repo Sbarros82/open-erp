@@ -1,0 +1,42 @@
+pt-BR:
+  activerecord:
+    models:
+      finance/chart_account: Conta contábil
+      finance/cost_center: Centro de custo
+      finance/bank_account: Conta bancária
+      finance/journal_entry: Lançamento contábil
+      finance/journal_line: Linha do lançamento
+      finance/accounting_period: Período contábil
+    attributes:
+      finance/chart_account:
+        code: Código
+        name: Nome
+        kind: Tipo
+        analytic: Classe
+        parent: Conta superior
+        active: Situação
+      finance/cost_center:
+        code: Código
+        name: Nome
+      finance/bank_account:
+        name: Nome
+        chart_account: Conta contábil
+        opening_balance: Saldo inicial
+        opening_date: Data do saldo inicial
+      finance/journal_entry:
+        date: Data
+        description: Histórico
+        lot: Lote
+        lines: Linhas
+      finance/journal_entry/lines:
+        chart_account: Conta
+        debit: Débito
+        credit: Crédito
+        base: Linha
+      finance/journal_line:
+        chart_account: Conta
+        debit: Débito
+        credit: Crédito
+      finance/accounting_period:
+        month: Mês
+        year: Ano

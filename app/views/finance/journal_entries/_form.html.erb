@@ -1,0 +1,58 @@
+<%= form_with model: @entry, url: (@entry.persisted? ? finance_journal_entry_path(@entry) : finance_journal_entries_path), scope: :finance_journal_entry, data: { turbo: false }, id: 'journal-entry-form' do |f| %>
+  <%= render 'finance/shared/errors', record: @entry %>
+  <div class="row">
+    <div class="col-md-3 mb-3"><%= f.label :date, 'Data', class: 'form-label' %><%= f.date_field :date, class: 'form-control' %></div>
+    <div class="col-md-9 mb-3"><%= f.label :description, 'Histórico', class: 'form-label' %><%= f.text_field :description, class: 'form-control', placeholder: 'Ex.: Pagamento do aluguel de dezembro' %></div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr><th>Conta</th><th>Centro de custo</th><th class="text-end">Débito</th><th class="text-end">Crédito</th><th>Complemento</th><th></th></tr>
+      </thead>
+      <tbody id="journal-lines">
+        <%= f.fields_for :lines do |lf| %>
+          <%= render 'line_fields', f: lf %>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">
+            <%= link_to_add_association 'Adicionar linha', f, :lines, class: 'btn btn-sm btn-outline-primary',
+                                        data: { association_insertion_node: '#journal-lines', association_insertion_method: 'append' } %>
+          </td>
+          <td class="text-end fw-bold" id="total-debit">0,00</td>
+          <td class="text-end fw-bold" id="total-credit">0,00</td>
+          <td colspan="2"><span id="balance-status" class="small"></span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <%= f.submit 'Registrar lançamento', class: 'btn btn-primary' %>
+  <%= link_to 'Cancelar', finance_journal_entries_path, class: 'btn btn-light' %>
+<% end %>
+
+<script>
+  (function () {
+    const form = document.getElementById('journal-entry-form');
+    if (!form) return;
+    const fmt = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function recalc() {
+      let d = 0, c = 0;
+      form.querySelectorAll('tr.journal-line').forEach((row) => {
+        if (row.style.display === 'none') return;
+        d += parseFloat(row.querySelector('.js-debit')?.value || 0);
+        c += parseFloat(row.querySelector('.js-credit')?.value || 0);
+      });
+      document.getElementById('total-debit').textContent = fmt(d);
+      document.getElementById('total-credit').textContent = fmt(c);
+      const status = document.getElementById('balance-status');
+      const diff = Math.round((d - c) * 100) / 100;
+      if (d === 0 && c === 0) { status.textContent = ''; status.className = 'small'; }
+      else if (diff === 0) { status.textContent = 'Débitos e créditos batem'; status.className = 'small text-success'; }
+      else { status.textContent = 'Diferença: ' + fmt(Math.abs(diff)); status.className = 'small text-danger'; }
+    }
+    form.addEventListener('input', recalc);
+    form.addEventListener('click', () => setTimeout(recalc, 50));
+    recalc();
+  })();
+</script>

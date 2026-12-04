@@ -1,0 +1,9 @@
+<div class="section-header">
+  <div>
+    <h1><%= title %></h1>
+    <% if local_assigns[:subtitle] %><div class="text-muted small mt-1"><%= subtitle %></div><% end %>
+  </div>
+  <% if local_assigns[:actions] %>
+    <div class="section-header-button ms-auto d-flex gap-2"><%= actions %></div>
+  <% end %>
+</div>
