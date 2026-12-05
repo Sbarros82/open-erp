@@ -9,7 +9,7 @@ module Finance
     DIRECTIONS = { 'debit' => 'Saídas', 'credit' => 'Entradas', 'any' => 'Entradas e saídas' }.freeze
     DEFAULTS = [
       ['TARIFA', 'debit', '5.5.01'],
-      ['TAR ', 'debit', '5.5.01'],
+      ['TAR', 'debit', '5.5.01'],
       ['IOF', 'debit', '5.5.03'],
       ['JUROS', 'debit', '5.5.03'],
       ['RENDIMENTO', 'credit', '4.2.01'],
@@ -37,7 +37,9 @@ module Finance
     def matches?(line)
       return false unless direction == 'any' || (direction == 'debit') == line.amount_cents.negative?
 
-      self.class.normalize("#{line.name} #{line.memo}").include?(self.class.normalize(pattern))
+      # Casa palavras inteiras: "TAR" pega "TAR PACOTE", mas não "ESTAR".
+      text = self.class.normalize("#{line.name} #{line.memo}")
+      text.match?(/(?:\A|[^A-Z0-9])#{Regexp.escape(self.class.normalize(pattern))}(?:\z|[^A-Z0-9])/)
     end
 
     def self.normalize(text)

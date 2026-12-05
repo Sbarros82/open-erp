@@ -33,7 +33,7 @@
         <tbody><% @quotations.each do |q| %>
           <tr>
             <td><%= q.label %><% if q.origin == 'auto' %> <span class="badge bg-light text-dark">automática</span><% end %></td>
-            <td><%= q.items.size %></td>
+            <td><%= @item_counts[q.id].to_i %></td>
             <td><%= q.invites.count(&:responded?) %> de <%= q.invites.size %> responderam</td>
             <td><%= l(q.respond_by) %></td>
             <td><%= q.status_label %></td>

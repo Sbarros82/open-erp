@@ -7,7 +7,7 @@
     <table class="table align-middle">
       <thead><tr><th>Item</th><th class="text-end">Quantidade</th><th style="width: 200px">Preço unitário (R$)</th></tr></thead>
       <tbody>
-        <% @quotation.items.each do |item| %>
+        <% @items.each do |item| %>
           <% price = @invite.price_for(item)&.unit_price_cents %>
           <tr>
             <td><%= item.product.name %></td>

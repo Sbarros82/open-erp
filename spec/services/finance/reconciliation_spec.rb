@@ -87,6 +87,14 @@ RSpec.describe 'Conciliação bancária' do
     expect(Finance::JournalEntry.where(lot: '008860', status: 'reversed').count).to eq(1)
   end
 
+  it 'regra casa palavra inteira do histórico' do
+    rule = Finance::ReconciliationRule.new(pattern: 'TAR', direction: 'debit', chart_account: chart('5.5.01'))
+    line = ->(text) { Finance::StatementLine.new(amount_cents: -100, name: text) }
+    expect(rule.matches?(line.call('TAR PACOTE SERVICOS'))).to be(true)
+    expect(rule.matches?(line.call('PIX PARA ESTAR SAUDE'))).to be(false)
+    expect(rule.matches?(Finance::StatementLine.new(amount_cents: 100, name: 'TAR ESTORNO'))).to be(false)
+  end
+
   it 'casa pagamento de fornecedor com a conta a pagar' do
     payable = Finance::Payable.create!(account: account, supplier: medsul, source_key: 'manual/1', description: 'Compra',
                                        amount_cents: 175_000, due_on: Date.new(2026, 12, 7))

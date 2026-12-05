@@ -28,7 +28,8 @@
           <% @quotation.items.each do |item| %>
             <tr><td><%= item.product.name %></td><td class="text-end"><%= item.quantity %></td>
               <% @quotation.invites.each do |inv| %>
-                <% price = inv.responded? ? inv.price_for(item)&.unit_price_cents : nil %>
+                <% price = inv.price_for(item)&.unit_price_cents %>
+                <% price = nil unless inv.responded? %>
                 <td class="text-end <%= 'table-success fw-bold' if price && price == @quotation.best_prices[item.id] %>">
                   <%= inv.responded? ? (price ? cents.call(price) : 'não fornece') : '' %></td>
               <% end %></tr>
@@ -36,7 +37,7 @@
         </tbody>
         <tfoot>
           <tr class="fw-bold"><td colspan="2">Total</td>
-            <% @quotation.invites.each do |inv| %><td class="text-end"><%= inv.responded? ? cents.call(inv.total_cents) : '' %>
+            <% @quotation.invites.each do |inv| %><td class="text-end"><% total = inv.total_cents %><%= inv.responded? ? cents.call(total) : '' %>
               <% if inv.responded? && inv.quoted_items_count < @quotation.items.size %><div class="small text-warning fw-normal"><%= inv.quoted_items_count %> de <%= @quotation.items.size %> itens</div><% end %></td><% end %></tr>
           <tr><td colspan="2" class="text-muted small">Entrega / pagamento</td>
             <% @quotation.invites.each do |inv| %><td class="text-end small"><%= [inv.delivery_days && "#{inv.delivery_days} dias", inv.payment_terms].compact.join(' · ') %></td><% end %></tr>

@@ -81,8 +81,8 @@
                       </div>
                     <% else %>
                       <div class="small">
-                        <% if line.cash_entry %>Baixa: <%= line.cash_entry.description %>
-                        <% elsif line.journal_entry %><%= link_to "Lançamento nº #{line.journal_entry.number}", finance_journal_entry_path(line.journal_entry) %>
+                        <% if line.status == 'matched' && line.cash_entry %>Baixa: <%= line.cash_entry.description %>
+                        <% elsif line.status == 'posted' && line.journal_entry %><%= link_to "Lançamento nº #{line.journal_entry.number}", finance_journal_entry_path(line.journal_entry) %>
                           <% if line.reconciliation_rule %><span class="text-muted">· regra "<%= line.reconciliation_rule.pattern %>"</span><% end %>
                         <% else %>Ignorada<% end %>
                         <span class="text-muted">· <%= line.reconciled_by&.first_name || line.reconciled_by&.email %> em <%= l(line.reconciled_at, format: :short) if line.reconciled_at %></span>

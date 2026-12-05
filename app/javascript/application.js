@@ -42,27 +42,18 @@ flatpickr.localize(Portuguese); // default locale is now Portuguese
 
 import Swal from "sweetalert2";
 
-// Override setConfirmMethod on Turbo Rails with sweetalert2
-Turbo.setConfirmMethod((message, element) => {
-  return new Promise((resolve, reject) => {
-    Swal.fire({
-      title: message,
-      text: "Você não poderá reverter isso!",
-      icon: "warning",
-      type: "warning",
-      confirmButtonText: "OK",
-      confirmButtonColor: "#2acbb3",
-      cancelButtonText: "Cancelar",
-      cancelButtonColor: "#d33",
-      showCancelButton: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        Swal.fire("Removido!", "Dados removidos com sucesso.", "success");
-        resolve(true);
-        return true;
-      }
-    });
-  });
+// Confirmações do Turbo (data-turbo-confirm) com SweetAlert2.
+// Mostra a pergunta da própria tela, sem textos fixos de exclusão.
+Turbo.setConfirmMethod((message) => {
+  return Swal.fire({
+    title: message,
+    icon: "question",
+    confirmButtonText: "Confirmar",
+    confirmButtonColor: "#0875ef",
+    cancelButtonText: "Cancelar",
+    showCancelButton: true,
+    reverseButtons: true,
+  }).then((result) => result.isConfirmed);
 });
 
 document.addEventListener("turbo:load", () => {

@@ -14,8 +14,8 @@ module Purchasing
     belongs_to :created_by, class_name: 'User', optional: true
     belongs_to :awarded_invite, class_name: 'Purchasing::QuotationInvite', optional: true
     belongs_to :purchase_document, class_name: 'Operations::Document', optional: true
-    has_many :items, class_name: 'Purchasing::QuotationItem', inverse_of: :quotation, dependent: :destroy
-    has_many :invites, class_name: 'Purchasing::QuotationInvite', inverse_of: :quotation, dependent: :destroy
+    has_many :items, -> { order(:id) }, class_name: 'Purchasing::QuotationItem', inverse_of: :quotation, dependent: :destroy
+    has_many :invites, -> { order(:id) }, class_name: 'Purchasing::QuotationInvite', inverse_of: :quotation, dependent: :destroy
 
     validates :respond_by, presence: true
     validates :status, inclusion: { in: STATUSES.keys }
@@ -74,7 +74,7 @@ module Purchasing
         raise InvalidTransition, 'A cotação não está aberta.' unless open?
         raise InvalidTransition, 'Este fornecedor ainda não respondeu.' unless invite.responded? && invite.quotation_id == id
 
-        priced = items.filter_map { |item| [item, invite.price_for(item)&.unit_price_cents] if invite.price_for(item)&.unit_price_cents }
+        priced = items.includes(:product).filter_map { |item| [item, invite.price_for(item)&.unit_price_cents] if invite.price_for(item)&.unit_price_cents }
         raise InvalidTransition, 'A resposta não tem preço para nenhum item.' if priced.empty?
 
         doc = Operations::Document.new(account_id: account_id, kind: 'purchase', supplier: invite.supplier, created_by: user,

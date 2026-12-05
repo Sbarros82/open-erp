@@ -29,7 +29,7 @@ module Purchasing
     end
 
     def price_for(item)
-      prices.to_a.find { |p| p.item_id == item.id }
+      (@prices_by_item ||= prices.index_by(&:item_id))[item.id]
     end
 
     def total_cents

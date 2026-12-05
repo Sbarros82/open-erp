@@ -10,7 +10,8 @@ module Purchasing
 
     def index
       @suggestions = ReorderSuggestion.for(current_tenant.id)
-      @pagy, @quotations = pagy(Quotation.includes(:invites, :items).ordered)
+      @pagy, @quotations = pagy(Quotation.includes(:invites).ordered)
+      @item_counts = QuotationItem.where(quotation_id: @quotations.map(&:id)).group(:quotation_id).count
     end
 
     def new

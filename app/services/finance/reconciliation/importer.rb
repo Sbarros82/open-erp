@@ -50,7 +50,7 @@ module Finance
 
       def apply_rules(lines)
         ReconciliationRule.install_defaults!
-        rules = ReconciliationRule.includes(:chart_account).to_a
+        rules = ReconciliationRule.includes(:chart_account, :cost_center).to_a
         lines.count do |line|
           rule = rules.find { |r| r.matches?(line) }
           next false unless rule

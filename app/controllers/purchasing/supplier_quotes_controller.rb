@@ -35,6 +35,7 @@ module Purchasing
       return render(plain: 'Link inválido ou expirado.', status: :not_found) unless @invite
 
       @quotation = @invite.quotation
+      @items = @quotation.items.includes(:product)
       @company = Account.find(@quotation.account_id).company_name
       return if @quotation.status == 'sent'
 
