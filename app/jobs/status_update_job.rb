@@ -8,7 +8,7 @@
 # end
 class StatusUpdateJob < ApplicationJob
   queue_as :status_update
-  retry_on StandardError, attempts: 10, wait: :exponentially_longer
+  retry_on StandardError, attempts: 10, wait: :polynomially_longer
 
   def perform(bling_order_ids, new_status, account_id)
     Services::Bling::UpdateOrderStatus.new(tenant: account_id, order_ids: bling_order_ids, new_status:).call

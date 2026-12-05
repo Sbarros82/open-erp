@@ -12,5 +12,5 @@ class ApplicationJob < ActiveJob::Base
     Sentry.capture_message(exception)
   end
 
-  retry_on StandardError, wait: :exponentially_longer, attempts: 5
+  retry_on StandardError, wait: :polynomially_longer, attempts: 5
 end
