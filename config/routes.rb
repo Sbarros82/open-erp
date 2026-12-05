@@ -24,6 +24,20 @@ Rails.application.routes.draw do
     resources :posting_rules, path: 'lancamento-padrao', only: %i[index] do
       patch :update_all, on: :collection
     end
+    resources :reconciliations, path: 'conciliacao', only: %i[index] do
+      collection do
+        post :import
+        post :confirm_strong
+        post :create_rule
+      end
+      member do
+        post :match
+        post :post_entry
+        post :ignore
+        post :undo
+        delete :destroy_rule
+      end
+    end
     get 'razao', to: 'reports#ledger', as: :ledger
     get 'balancete', to: 'reports#trial_balance', as: :trial_balance
   end

@@ -22,4 +22,7 @@ module FinanceHelpers
   end
 end
 
-RSpec.configure { |config| config.include FinanceHelpers }
+RSpec.configure do |config|
+  config.include FinanceHelpers
+  config.include ActiveSupport::Testing::TimeHelpers
+end
