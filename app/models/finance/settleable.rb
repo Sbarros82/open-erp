@@ -49,7 +49,7 @@ module Finance
     private
 
     def ensure_finance_account!(user)
-      return if user.account&.id == account_id
+      return if user.workspace_access?(:finance) && user.workspace_account.id == account_id
 
       raise InvalidTransition, 'Empresa inválida para esta operação.'
     end

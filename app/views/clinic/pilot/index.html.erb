@@ -24,7 +24,7 @@
           <td><%= appointment.status_label %></td>
           <td>
             <% if appointment.completed_at? %>
-              <%= link_to 'Ver cobrança', finance_receivables_path(source: appointment.source_key) %>
+              <%= link_to 'Ver cobrança', finance_receivables_path(source: appointment.source_key) if workspace_access?(:finance) %>
             <% elsif !appointment.cancelled_at? %>
               <% if appointment.starts_at <= Time.current %>
                 <%= button_to 'Concluir', complete_clinic_appointment_path(appointment), method: :patch,
@@ -38,8 +38,8 @@
           </td>
         </tr>
       <% end %></tbody>
-    </table></div>
-  <% end %>
+    </table>  <% end %>
+</div>
 </div></div>
 
 <div class="row">
@@ -61,7 +61,8 @@
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card"><div class="card-body">
+    <% if workspace_owner? %>
+  <div class="card"><div class="card-body">
       <h2 class="h5">Cadastros da clínica</h2>
       <%= render 'shared/snap_form_errors', record: @professional %>
       <%= form_with model: @professional, scope: :professional, url: clinic_professionals_path(day: @day), local: true do |f| %>
@@ -78,4 +79,5 @@
       <% end %>
     </div></div>
   </div>
+  <% end %>
 </div>

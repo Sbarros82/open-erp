@@ -2,6 +2,8 @@
 
 module Finance
   class ReceivablesController < ApplicationController
+    protect_from_forgery with: :exception
+
     before_action :require_account
 
     def index
@@ -33,11 +35,11 @@ module Finance
     end
 
     def require_account
-      raise ActiveRecord::RecordNotFound unless current_user.account
+      raise ActiveRecord::RecordNotFound unless current_user.workspace_account
     end
 
     def receivables
-      Receivable.where(account_id: current_user.account.id)
+      Receivable.where(account_id: current_user.workspace_account.id)
     end
   end
 end

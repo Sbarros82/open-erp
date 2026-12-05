@@ -1,0 +1,26 @@
+<div class="section-header"><h1>Acessos da equipe</h1></div>
+<div class="card"><div class="card-body">
+  <p>Gerencie quem pode trabalhar em <strong><%= workspace_account.company_name %></strong>.</p>
+  <%= link_to 'Criar acesso com o assistente', new_team_membership_path, class: 'btn btn-primary mb-3' %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Colaborador</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
+      <tbody>
+        <tr><td><%= current_user.first_name %></td><td><%= current_user.email %></td><td>Administrador (titular)</td><td>Ativo</td><td></td></tr>
+        <% @memberships.each do |membership| %>
+          <tr>
+            <td><%= membership.user.first_name %></td><td><%= membership.user.email %></td>
+            <td><%= TeamMembership::PROFILES.fetch(membership.role)[:label] %></td>
+            <td><%= membership.revoked_at? ? 'Revogado' : 'Liberado' %></td>
+            <td>
+              <% unless membership.revoked_at? %>
+                <%= button_to 'Reenviar instruções de senha', resend_team_membership_path(membership), class: 'btn btn-outline-primary btn-sm m-1' %>
+                <%= button_to 'Revogar acesso', revoke_team_membership_path(membership), method: :patch, class: 'btn btn-outline-danger btn-sm m-1', form: { data: { turbo_confirm: 'Revogar o acesso deste colaborador?' } } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div></div>

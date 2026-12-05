@@ -20,12 +20,14 @@
         </a>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><div class="dropdown-title">Bem-vindo</div></li>
+          <% if workspace_owner? %>
           <li><%= link_to edit_user_registration_path, class: "dropdown-item has-icon" do %>
             <i class="far fa-user"></i> Perfil
           <% end %></li>
           <li><%= link_to integrations_list_path, class: "dropdown-item has-icon" do %>
             <i class="fas fa-cogs"></i> Integrações
           <% end %></li>
+          <% end %>
           <li><hr class="dropdown-divider"></li>
           <li><%= link_to destroy_user_session_path, method: :delete, class: 'dropdown-item has-icon text-danger', data: { turbo_method: :delete } do %>
             <i class="fas fa-sign-out-alt"></i> Sair

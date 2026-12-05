@@ -1,0 +1,13 @@
+<div class="section-header"><h1>Assistente de acessos</h1></div>
+<div class="card"><div class="card-body">
+  <p class="text-muted">Passo 2 de 2</p>
+  <h2 class="h5">Confira antes de liberar</h2>
+  <dl>
+    <dt>Empresa</dt><dd><%= workspace_account.company_name %></dd>
+    <dt>Colaborador</dt><dd><%= @details['first_name'] %> (<%= @details['email'] %>)</dd>
+    <dt>Perfil</dt><dd><%= @profile[:label] %>: <%= @profile[:description] %></dd>
+  </dl>
+  <p>O acesso será limitado a este perfil e a esta empresa. A pessoa receberá instruções para definir a própria senha.</p>
+  <%= button_to 'Liberar acesso e enviar instruções', team_memberships_path, params: { review_token: @review_token }, class: 'btn btn-primary', form: { class: 'd-inline-block', data: { turbo: false } } %>
+  <%= link_to 'Refazer dados', new_team_membership_path, class: 'btn btn-light' %>
+</div></div>

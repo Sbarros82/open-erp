@@ -2,7 +2,8 @@
 
 Rails.application.routes.draw do
   # mount Sidekiq::Web => '/sidekiq'
-  mount GoodJob::Engine => 'good_job'
+  # Queue administration is not a company-scoped feature.
+  mount GoodJob::Engine => 'good_job' if Rails.env.development? && ENV['ENABLE_LOCAL_GOOD_JOB_DASHBOARD'] == '1'
 
   resources :productions do
     collection do
@@ -55,6 +56,15 @@ Rails.application.routes.draw do
   end
 
   devise_for :users
+
+  get 'meu-trabalho', to: 'team/home#index', as: :team_home
+  resources :team_memberships, path: 'acessos', only: %i[index new create] do
+    post :review, on: :collection
+    member do
+      post :resend
+      patch :revoke
+    end
+  end
 
   get 'education', to: 'education/pilot#index', as: :education
   post 'education/cohorts', to: 'education/pilot#create_cohort', as: :education_cohorts

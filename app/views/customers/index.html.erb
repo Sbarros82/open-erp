@@ -5,7 +5,7 @@
   </div>
 </div>
 
-<%= render 'import' %>
+<%= render 'import' if workspace_owner? %>
 
 <div class="section-body">
 
@@ -41,7 +41,7 @@
                 <td>
                   <%= link_to icon('fas fa-pencil-alt'), edit_customer_path(customer), title: t('edit'), class: 'btn btn-primary', data: { toggle: 'tooltip', turbo: false } %>
                   <%= link_to icon('fas fa-eye'), customer, title: t('show'), class: 'btn btn-info', data: { toggle: 'tooltip', turbo: false } %>
-                  <%= link_to icon('fas fa-trash'), customer, title: t('destroy'), class: 'btn btn-danger', method: :delete, data: { toggle: 'tooltip', turbo: true, turbo_method: :delete, turbo_confirm: t('confirm') } %>
+                  <%= link_to icon('fas fa-trash'), customer, title: t('destroy'), class: 'btn btn-danger', method: :delete, data: { toggle: 'tooltip', turbo: true, turbo_method: :delete, turbo_confirm: t('confirm') } if workspace_owner? %>
                 </td>
               <% end %>
             <% end %>
