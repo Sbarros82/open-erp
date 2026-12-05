@@ -27,8 +27,8 @@
     <p>Cadastre uma turma e um <%= link_to 'cliente', customers_path %> antes de criar a matrícula.</p>
   <% else %>
     <%= form_with model: @enrollment, scope: :enrollment, url: education_enrollments_path, local: true do |f| %>
-      <div class="form-group"><%= f.label :cohort_id, 'Turma' %><%= f.select :cohort_id, @cohorts.map { |cohort| ["#{cohort.course_name} · #{cohort.name}", cohort.id] }, { include_blank: true }, required: true, class: 'form-control' %></div>
-      <div class="form-group"><%= f.label :customer_id, 'Aluno' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :cohort_id, 'Turma' %><%= f.select :cohort_id, @cohorts.map { |cohort| ["#{cohort.course_name} · #{cohort.name}", cohort.id] }, { include_blank: "Selecione" }, required: true, class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :customer_id, 'Aluno' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: "Selecione" }, required: true, class: 'form-control' %></div>
       <div class="form-group"><%= f.label :amount, 'Valor total (R$)' %><%= f.text_field :amount, value: @amount, required: true, inputmode: 'decimal', placeholder: '900,00', class: 'form-control' %></div>
       <div class="form-group"><%= f.label :installments, 'Quantidade de parcelas' %><%= f.number_field :installments, required: true, min: 1, max: 24, class: 'form-control' %></div>
       <div class="form-group"><%= f.label :first_due_on, 'Primeiro vencimento' %><%= f.date_field :first_due_on, required: true, class: 'form-control' %></div>

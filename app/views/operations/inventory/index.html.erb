@@ -9,7 +9,7 @@
         <tr><td><%= product.name %></td><td><%= product.sku.presence || 'Não informado' %></td><td><%= @balances.fetch(product.id, 0) %></td></tr>
       <% end %></tbody>
     </table></div>
-    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+    <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
   </div></div></div>
   <div class="col-lg-5"><div class="card"><div class="card-body">
     <h2 class="h5">Ajuste de estoque</h2>
@@ -19,7 +19,7 @@
     <% else %>
       <%= form_with url: operations_adjust_inventory_path, local: true do %>
         <%= hidden_field_tag 'adjustment[token]', @adjustment_token %>
-        <div class="form-group"><%= label_tag 'adjustment_product_id', 'Produto' %><%= select_tag 'adjustment[product_id]', options_from_collection_for_select(@catalog, :id, :name), include_blank: true, id: 'adjustment_product_id', required: true, class: 'form-control' %></div>
+        <div class="form-group"><%= label_tag 'adjustment_product_id', 'Produto' %><%= select_tag 'adjustment[product_id]', options_from_collection_for_select(@catalog, :id, :name), include_blank: "Selecione", id: 'adjustment_product_id', required: true, class: 'form-control' %></div>
         <div class="form-group"><%= label_tag 'adjustment_quantity', 'Quantidade' %><%= number_field_tag 'adjustment[quantity]', nil, min: -100000, max: 100000, id: 'adjustment_quantity', required: true, class: 'form-control' %></div>
         <div class="form-group"><%= label_tag 'adjustment_reason', 'Motivo' %><%= text_field_tag 'adjustment[reason]', nil, minlength: 3, maxlength: 160, id: 'adjustment_reason', required: true, placeholder: 'Ex.: contagem inicial', class: 'form-control' %></div>
         <%= submit_tag 'Registrar ajuste', class: 'btn btn-primary' %>

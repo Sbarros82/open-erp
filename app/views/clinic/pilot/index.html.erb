@@ -51,9 +51,9 @@
         <p>Cadastre um profissional, um procedimento e um <%= link_to 'cliente', customers_path %> para agendar.</p>
       <% else %>
         <%= form_with model: @appointment, scope: :appointment, url: clinic_appointments_path(day: @day), local: true do |f| %>
-          <div class="form-group"><%= f.label :customer_id, 'Cliente' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
-          <div class="form-group"><%= f.label :professional_id, 'Profissional' %><%= f.collection_select :professional_id, @professionals, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
-          <div class="form-group"><%= f.label :procedure_id, 'Procedimento' %><%= f.collection_select :procedure_id, @procedures, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :customer_id, 'Cliente' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: "Selecione" }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :professional_id, 'Profissional' %><%= f.collection_select :professional_id, @professionals, :id, :name, { include_blank: "Selecione" }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :procedure_id, 'Procedimento' %><%= f.collection_select :procedure_id, @procedures, :id, :name, { include_blank: "Selecione" }, required: true, class: 'form-control' %></div>
           <div class="form-group"><%= f.label :starts_at, 'Data e hora de início' %><%= f.datetime_local_field :starts_at, value: @appointment.starts_at&.strftime('%Y-%m-%dT%H:%M'), required: true, class: 'form-control' %></div>
           <%= f.submit 'Agendar', class: 'btn btn-primary' %>
         <% end %>
