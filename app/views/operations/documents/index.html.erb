@@ -1,0 +1,18 @@
+<div class="section-header"><h1><%= @purchase ? 'Compras do ERP' : 'Vendas do ERP' %></h1></div>
+<p><%= @purchase ? 'Confirme o recebimento para aumentar o estoque e gerar contas a pagar.' : 'Confirme a saída para baixar o estoque e gerar contas a receber.' %></p>
+<div class="card"><div class="card-body">
+  <p><%= link_to(@purchase ? 'Nova compra' : 'Nova venda', new_operations_document_path(kind: @kind), class: 'btn btn-primary') %>
+     <%= link_to 'Ver estoque', operations_inventory_path, class: 'btn btn-outline-secondary' %></p>
+  <% if @documents.empty? %><p>Nenhuma operação neste módulo.</p><% end %>
+  <div class="table-responsive"><table class="table snap-receivables-table">
+    <thead><tr><th>Operação</th><th><%= @purchase ? 'Fornecedor' : 'Cliente' %></th><th>Total</th><th>Situação</th><th>Ação</th></tr></thead>
+    <tbody><% @documents.each do |document| %>
+      <tr><td><%= document.label %> #<%= document.id %></td><td><%= document.party.name %></td>
+        <td class="text-nowrap"><%= number_to_currency(BigDecimal(document.total_cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') %></td>
+        <td><%= document.status_label %></td>
+        <td><%= link_to 'Abrir', operations_document_path(kind: @kind, id: document), class: 'btn btn-outline-primary btn-sm' %></td>
+      </tr>
+    <% end %></tbody>
+  </table></div>
+  <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+</div></div>

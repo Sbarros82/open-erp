@@ -1,0 +1,25 @@
+<div class="section-header"><h1><%= @document.label %> #<%= @document.id %></h1></div>
+<% brl = ->(cents) { number_to_currency(BigDecimal(cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') } %>
+<div class="card"><div class="card-body">
+  <p><strong><%= @purchase ? 'Fornecedor' : 'Cliente' %>:</strong> <%= @document.party.name %></p>
+  <p><strong>Situação:</strong> <%= @document.status_label %> · <strong>Total:</strong> <%= brl.call(@document.total_cents) %> · <strong>Parcelas:</strong> <%= @document.installments %> · <strong>Primeiro vencimento:</strong> <%= @document.first_due_on.strftime('%d/%m/%Y') %></p>
+  <div class="table-responsive"><table class="table snap-receivables-table">
+    <thead><tr><th>Produto</th><th>Quantidade</th><th>Valor unitário</th><th>Total</th></tr></thead>
+    <tbody><% @document.items.each do |item| %>
+      <tr><td><%= item.product.name %></td><td><%= item.quantity %></td><td class="text-nowrap"><%= brl.call(item.unit_price_cents) %></td><td class="text-nowrap"><%= brl.call(item.total_cents) %></td></tr>
+    <% end %></tbody>
+  </table></div>
+  <div class="d-flex flex-wrap align-items-center">
+    <% if @document.confirmed_at? %>
+      <%= link_to(@purchase ? 'Ver contas a pagar' : 'Ver contas a receber', @purchase ? finance_payables_path(source: @document.source_key) : finance_receivables_path(source: @document.source_key), class: 'btn btn-primary mr-2 mb-2') %>
+    <% elsif !@document.cancelled_at? %>
+      <%= button_to(@purchase ? 'Confirmar recebimento' : 'Confirmar saída', confirm_operations_document_path(kind: @kind, id: @document),
+                    method: :patch, class: 'btn btn-primary mr-2 mb-2', form: { data: { turbo_confirm: 'Confirmar esta operação e gerar os títulos?' } }) %>
+    <% end %>
+    <% unless @document.cancelled_at? %>
+      <%= button_to 'Cancelar operação', cancel_operations_document_path(kind: @kind, id: @document), method: :patch,
+                    class: 'btn btn-outline-secondary mr-2 mb-2', form: { data: { turbo_confirm: 'Cancelar esta operação e reverter seus efeitos, se já confirmada?' } } %>
+    <% end %>
+    <%= link_to 'Voltar', operations_documents_path(kind: @kind), class: 'btn btn-outline-secondary mb-2' %>
+  </div>
+</div></div>

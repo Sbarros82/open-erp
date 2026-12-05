@@ -43,6 +43,21 @@
             <i class="fas fa-cash-register"></i><span>Caixa</span>
           <% end %>
         </li>
+        <li class="<%= active_nav_item('operations/documents', 'index') if params[:kind] == 'purchase' %>">
+          <%= link_to operations_documents_path(kind: 'purchase'), class: 'nav-link' do %>
+            <i class="fas fa-truck"></i><span>Compras do ERP</span>
+          <% end %>
+        </li>
+        <li class="<%= active_nav_item('operations/documents', 'index') if params[:kind] == 'sale' %>">
+          <%= link_to operations_documents_path(kind: 'sale'), class: 'nav-link' do %>
+            <i class="fas fa-shopping-cart"></i><span>Vendas do ERP</span>
+          <% end %>
+        </li>
+        <li class="<%= active_nav_item('operations/inventory', 'index') %>">
+          <%= link_to operations_inventory_path, class: 'nav-link' do %>
+            <i class="fas fa-boxes"></i><span>Estoque do ERP</span>
+          <% end %>
+        </li>
         <% if account_policy_enabled? %>
           <li class="menu-header">Gerencial</li>
           <%= render 'shared/sidebar_dropdown', title: t("dashboards.title"), icon: 'fas fa-tachometer-alt' do %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_003000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_003100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -432,6 +432,64 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_003000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "operations_document_items", force: :cascade do |t|
+    t.bigint "document_id", null: false
+    t.bigint "product_id", null: false
+    t.integer "quantity", null: false
+    t.bigint "unit_price_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id", "product_id"], name: "index_operations_document_items_product", unique: true
+    t.index ["document_id"], name: "index_operations_document_items_on_document_id"
+    t.index ["product_id"], name: "index_operations_document_items_on_product_id"
+    t.check_constraint "quantity > 0 AND unit_price_cents > 0", name: "operations_document_items_positive_values"
+  end
+
+  create_table "operations_documents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "customer_id"
+    t.bigint "supplier_id"
+    t.bigint "created_by_id", null: false
+    t.bigint "confirmed_by_id"
+    t.bigint "cancelled_by_id"
+    t.string "kind", null: false
+    t.date "first_due_on", null: false
+    t.integer "installments", default: 1, null: false
+    t.datetime "confirmed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "kind", "id"], name: "index_operations_documents_listing"
+    t.index ["account_id"], name: "index_operations_documents_on_account_id"
+    t.index ["cancelled_by_id"], name: "index_operations_documents_on_cancelled_by_id"
+    t.index ["confirmed_by_id"], name: "index_operations_documents_on_confirmed_by_id"
+    t.index ["created_by_id"], name: "index_operations_documents_on_created_by_id"
+    t.index ["customer_id"], name: "index_operations_documents_on_customer_id"
+    t.index ["supplier_id"], name: "index_operations_documents_on_supplier_id"
+    t.check_constraint "(cancelled_at IS NULL) = (cancelled_by_id IS NULL)", name: "operations_documents_cancel_audit"
+    t.check_constraint "(confirmed_at IS NULL) = (confirmed_by_id IS NULL)", name: "operations_documents_confirm_audit"
+    t.check_constraint "installments >= 1 AND installments <= 24", name: "operations_documents_valid_installments"
+    t.check_constraint "kind::text = 'purchase'::text AND supplier_id IS NOT NULL AND customer_id IS NULL OR kind::text = 'sale'::text AND customer_id IS NOT NULL AND supplier_id IS NULL", name: "operations_documents_valid_counterparty"
+  end
+
+  create_table "operations_stock_movements", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "product_id", null: false
+    t.bigint "recorded_by_id", null: false
+    t.string "source_key", null: false
+    t.string "description", null: false
+    t.bigint "quantity_delta", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "product_id"], name: "index_operations_stock_movements_position"
+    t.index ["account_id", "source_key"], name: "index_operations_stock_movements_source", unique: true
+    t.index ["account_id"], name: "index_operations_stock_movements_on_account_id"
+    t.index ["product_id"], name: "index_operations_stock_movements_on_product_id"
+    t.index ["recorded_by_id"], name: "index_operations_stock_movements_on_recorded_by_id"
+    t.check_constraint "quantity_delta <> 0", name: "operations_stock_movements_nonzero"
+  end
+
   create_table "payments", force: :cascade do |t|
     t.decimal "amount"
     t.date "payment_date"
@@ -758,6 +816,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_003000) do
   add_foreign_key "finance_receivables", "users", column: "paid_by_id"
   add_foreign_key "group_products", "groups"
   add_foreign_key "group_products", "products"
+  add_foreign_key "operations_document_items", "operations_documents", column: "document_id"
+  add_foreign_key "operations_document_items", "products"
+  add_foreign_key "operations_documents", "accounts"
+  add_foreign_key "operations_documents", "customers"
+  add_foreign_key "operations_documents", "suppliers"
+  add_foreign_key "operations_documents", "users", column: "cancelled_by_id"
+  add_foreign_key "operations_documents", "users", column: "confirmed_by_id"
+  add_foreign_key "operations_documents", "users", column: "created_by_id"
+  add_foreign_key "operations_stock_movements", "accounts"
+  add_foreign_key "operations_stock_movements", "products"
+  add_foreign_key "operations_stock_movements", "users", column: "recorded_by_id"
   add_foreign_key "production_products", "productions"
   add_foreign_key "production_products", "products"
   add_foreign_key "productions", "accounts"
