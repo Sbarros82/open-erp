@@ -80,6 +80,9 @@
           <li class="<%= 'active' if controller_path == 'finance/reports' && action_name == 'trial_balance' %>">
             <%= link_to 'Balancete', finance_trial_balance_path, class: 'nav-link' %>
           </li>
+          <li class="<%= 'active' if controller_path == 'finance/posting_rules' %>">
+            <%= link_to 'Lançamento padrão', finance_posting_rules_path, class: 'nav-link' %>
+          </li>
           <li class="<%= 'active' if controller_path == 'finance/accounting_periods' %>">
             <%= link_to 'Calendário contábil', finance_accounting_periods_path, class: 'nav-link' %>
           </li>

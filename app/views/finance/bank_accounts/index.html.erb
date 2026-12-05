@@ -9,7 +9,7 @@
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start">
               <div>
-                <h6 class="mb-1"><%= bank.name %> <% unless bank.active? %><span class="badge bg-secondary">Inativa</span><% end %></h6>
+                <h6 class="mb-1"><%= bank.name %> <% unless bank.active? %><span class="badge bg-secondary">Inativa</span><% end %><% if bank.settlement_default? %><span class="badge bg-primary">Padrão para baixas</span><% end %></h6>
                 <div class="text-muted small"><%= [bank.bank_code, bank.bank_name].compact_blank.join(' - ') %></div>
                 <div class="text-muted small"><%= [bank.agency.present? ? "Ag. #{bank.agency}" : nil, bank.account_number.present? ? "CC #{bank.account_number}" : nil].compact.join(' · ') %></div>
               </div>

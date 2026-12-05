@@ -1,0 +1,36 @@
+<%= render 'finance/shared/header', title: 'Lançamento padrão',
+           subtitle: 'Cada baixa em contas a receber ou a pagar vira um lançamento contábil no lote 008850, sem digitação.' %>
+<div class="section-body">
+  <% if @chart_accounts.none? %>
+    <div class="alert alert-warning">Instale o plano de contas padrão para ligar as baixas à contabilidade.
+      <%= link_to 'Abrir plano de contas', finance_chart_accounts_path %></div>
+  <% else %>
+    <div class="card"><div class="card-body">
+      <p class="text-muted small mb-3">O outro lado do lançamento é sempre o banco da baixa: o banco do extrato, na conciliação,
+        ou o <strong>banco padrão para baixas</strong> (em Bancos e caixas). Sem banco padrão, usa 1.1.01 Caixa geral.
+        Estornar uma baixa estorna o lançamento.</p>
+      <%= form_with url: update_all_finance_posting_rules_path, method: :patch, data: { turbo: false } do %>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Baixa</th><th>Origem do título</th><th>Lança em</th><th>Centro de custo</th><th>Como fica</th></tr></thead>
+            <tbody>
+              <% @rules.each_with_index do |rule, i| %>
+                <tr>
+                  <td><%= rule.event_label %>
+                    <%= hidden_field_tag "rules[#{i}][event]", rule.event %><%= hidden_field_tag "rules[#{i}][origin]", rule.origin %></td>
+                  <td><%= rule.origin_label %> <% unless rule.persisted? %><span class="badge bg-light text-dark">padrão</span><% end %></td>
+                  <td style="min-width: 320px"><%= select_tag "rules[#{i}][chart_account_id]", options_for_select(@chart_accounts.map { |a| [a.label, a.id] }, rule.chart_account_id),
+                                  include_blank: 'Selecione', class: 'form-select', required: true %></td>
+                  <td><%= select_tag "rules[#{i}][cost_center_id]", options_for_select(@cost_centers.map { |c| [c.label, c.id] }, rule.cost_center_id),
+                                  include_blank: '—', class: 'form-select' %></td>
+                  <td class="small text-muted"><%= rule.event == 'receipt' ? 'D Banco · C conta ao lado' : 'D conta ao lado · C Banco' %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <%= submit_tag 'Salvar lançamento padrão', class: 'btn btn-primary' %>
+      <% end %>
+    </div></div>
+  <% end %>
+</div>

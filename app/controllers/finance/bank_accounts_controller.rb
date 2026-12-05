@@ -41,7 +41,8 @@ module Finance
 
     def bank_account_params
       params.require(:finance_bank_account).permit(:name, :bank_code, :bank_name, :agency, :account_number,
-                                                   :opening_balance, :opening_date, :chart_account_id, :active)
+                                                   :opening_balance, :opening_date, :chart_account_id, :active,
+                                                   :settlement_default)
     end
   end
 end

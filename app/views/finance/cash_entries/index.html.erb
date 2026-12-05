@@ -12,12 +12,13 @@
   <h2 class="h5">Histórico de baixas e estornos</h2>
   <% if @entries.empty? %><p>Nenhuma baixa registrada.</p><% end %>
   <div class="table-responsive"><table class="table snap-receivables-table">
-    <thead><tr><th>Data e hora</th><th>Movimentação</th><th>Tipo</th><th>Valor</th><th>Operador</th></tr></thead>
+    <thead><tr><th>Data e hora</th><th>Movimentação</th><th>Tipo</th><th>Valor</th><th>Operador</th><% if workspace_owner? %><th>Contábil</th><% end %></tr></thead>
     <tbody><% @entries.each do |entry| %>
       <tr><td class="text-nowrap"><%= entry.occurred_at.strftime('%d/%m/%Y %H:%M') %></td>
         <td><%= entry.description %></td><td><%= entry.reverses_id ? 'Estorno' : (entry.amount_cents.positive? ? 'Recebimento' : 'Pagamento') %></td>
         <td class="text-nowrap"><%= brl.call(entry.amount_cents) %></td>
-        <td><%= [entry.recorded_by.first_name, entry.recorded_by.last_name].compact.join(' ').presence || 'Operador cadastrado' %></td></tr>
+        <td><%= [entry.recorded_by.first_name, entry.recorded_by.last_name].compact.join(' ').presence || 'Operador cadastrado' %></td>
+        <% if workspace_owner? %><td class="text-nowrap"><% je = @journal_entries[entry.id] %><%= je ? link_to("Lanç. nº #{je.number}", finance_journal_entry_path(je)) : '—' %></td><% end %></tr>
     <% end %></tbody>
   </table></div>
   <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>

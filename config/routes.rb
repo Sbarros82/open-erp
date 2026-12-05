@@ -21,6 +21,9 @@ Rails.application.routes.draw do
         post :reopen
       end
     end
+    resources :posting_rules, path: 'lancamento-padrao', only: %i[index] do
+      patch :update_all, on: :collection
+    end
     get 'razao', to: 'reports#ledger', as: :ledger
     get 'balancete', to: 'reports#trial_balance', as: :trial_balance
   end

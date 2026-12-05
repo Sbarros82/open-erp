@@ -42,6 +42,8 @@ module Finance
       ['4.1.03', 'Exames e diagnósticos', 'revenue', true],
       ['4.1.04', 'Procedimentos estéticos', 'revenue', true],
       ['4.1.05', 'Pacotes e assinaturas', 'revenue', true],
+      ['4.1.06', 'Cursos e treinamentos', 'revenue', true],
+      ['4.1.07', 'Venda de produtos', 'revenue', true],
       ['4.2', 'Outras receitas', 'revenue', false],
       ['4.2.01', 'Receitas financeiras', 'revenue', true],
       ['4.2.02', 'Outras receitas operacionais', 'revenue', true],
