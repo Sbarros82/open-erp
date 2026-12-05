@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_003000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -220,6 +220,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
     t.integer "feature_key", default: 0, null: false
   end
 
+  create_table "finance_cash_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "recorded_by_id", null: false
+    t.bigint "reverses_id"
+    t.string "source_key", null: false
+    t.string "description", null: false
+    t.bigint "amount_cents", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "occurred_at"], name: "index_finance_cash_entries_period"
+    t.index ["account_id", "source_key"], name: "index_finance_cash_entries_source"
+    t.index ["account_id"], name: "index_finance_cash_entries_on_account_id"
+    t.index ["recorded_by_id"], name: "index_finance_cash_entries_on_recorded_by_id"
+    t.index ["reverses_id"], name: "index_finance_cash_entries_on_reverses_id", unique: true
+    t.check_constraint "amount_cents <> 0", name: "finance_cash_entries_nonzero_amount"
+  end
+
   create_table "finance_data", force: :cascade do |t|
     t.date "date"
     t.decimal "income"
@@ -227,6 +245,29 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
     t.decimal "fixed_amount"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "finance_payables", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "supplier_id", null: false
+    t.string "source_key", null: false
+    t.string "description", null: false
+    t.integer "installment_number", default: 1, null: false
+    t.bigint "amount_cents", null: false
+    t.date "due_on", null: false
+    t.datetime "paid_at"
+    t.bigint "paid_by_id"
+    t.datetime "voided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "due_on"], name: "index_finance_payables_due"
+    t.index ["account_id", "source_key", "installment_number"], name: "index_finance_payables_source", unique: true
+    t.index ["account_id"], name: "index_finance_payables_on_account_id"
+    t.index ["paid_by_id"], name: "index_finance_payables_on_paid_by_id"
+    t.index ["supplier_id"], name: "index_finance_payables_on_supplier_id"
+    t.check_constraint "(paid_at IS NULL) = (paid_by_id IS NULL)", name: "finance_payables_payment_audit"
+    t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_payables_valid_amount"
+    t.check_constraint "paid_at IS NULL OR voided_at IS NULL", name: "finance_payables_payment_or_void"
   end
 
   create_table "finance_receivables", force: :cascade do |t|
@@ -241,6 +282,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
     t.bigint "paid_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "voided_at"
     t.index ["account_id", "due_on"], name: "index_finance_receivables_due"
     t.index ["account_id", "source_key", "installment_number"], name: "index_finance_receivables_source", unique: true
     t.index ["account_id"], name: "index_finance_receivables_on_account_id"
@@ -248,6 +290,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
     t.index ["paid_by_id"], name: "index_finance_receivables_on_paid_by_id"
     t.check_constraint "(paid_at IS NULL) = (paid_by_id IS NULL)", name: "finance_receivables_payment_audit"
     t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_receivables_valid_amount"
+    t.check_constraint "paid_at IS NULL OR voided_at IS NULL", name: "finance_receivables_payment_or_void"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -704,6 +747,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_002200) do
   add_foreign_key "education_enrollments", "accounts"
   add_foreign_key "education_enrollments", "customers"
   add_foreign_key "education_enrollments", "education_cohorts", column: "cohort_id"
+  add_foreign_key "finance_cash_entries", "accounts"
+  add_foreign_key "finance_cash_entries", "finance_cash_entries", column: "reverses_id"
+  add_foreign_key "finance_cash_entries", "users", column: "recorded_by_id"
+  add_foreign_key "finance_payables", "accounts"
+  add_foreign_key "finance_payables", "suppliers"
+  add_foreign_key "finance_payables", "users", column: "paid_by_id"
   add_foreign_key "finance_receivables", "accounts"
   add_foreign_key "finance_receivables", "customers"
   add_foreign_key "finance_receivables", "users", column: "paid_by_id"

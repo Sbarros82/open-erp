@@ -1,0 +1,29 @@
+<div class="section-header"><h1>Contas a pagar</h1></div>
+<div class="card"><div class="card-body">
+  <% brl = ->(cents) { number_to_currency(BigDecimal(cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') } %>
+  <% if @source %><p>Mostrando contas desta operação. <%= link_to 'Ver todas', finance_payables_path %></p><% end %>
+  <p><strong>Em aberto:</strong> <%= brl.call(@outstanding_cents) %> · <strong>Pago:</strong> <%= brl.call(@paid_cents) %> · <%= link_to 'Ver caixa', finance_cash_entries_path %></p>
+  <% if @payables.empty? %><p>Nenhuma conta a pagar cadastrada.</p><% end %>
+  <div class="table-responsive"><table class="table snap-receivables-table">
+    <thead><tr><th>Fornecedor</th><th>Origem</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Ação</th></tr></thead>
+    <tbody><% @payables.each do |payable| %>
+      <tr>
+        <td><%= payable.supplier.name %></td><td><%= payable.description %></td><td><%= payable.installment_number %></td>
+        <td><%= payable.due_on.strftime('%d/%m/%Y') %></td><td class="text-nowrap"><%= brl.call(payable.amount_cents) %></td>
+        <td><%= payable.voided_at? ? 'Cancelada' : (payable.paid_at? ? 'Paga' : (payable.due_on < Date.current ? 'Vencida' : 'Em aberto')) %></td>
+        <td>
+          <% if payable.paid_at? %>
+            <%= button_to 'Estornar baixa', reverse_finance_payable_path(payable, source: @source), method: :patch,
+                          class: 'btn btn-outline-secondary btn-sm text-nowrap',
+                          form: { data: { turbo_confirm: 'Estornar o pagamento integral e reabrir esta conta?' } } %>
+          <% elsif !payable.voided_at? %>
+            <%= button_to 'Dar baixa', pay_finance_payable_path(payable, source: @source), method: :patch,
+                          class: 'btn btn-primary btn-sm text-nowrap',
+                          form: { data: { turbo_confirm: 'Registrar o pagamento integral desta conta?' } } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %></tbody>
+  </table></div>
+  <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+</div></div>

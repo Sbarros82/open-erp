@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+module Finance
+  class PayablesController < ApplicationController
+    include Pagy::Backend
+
+    before_action :require_account
+
+    def index
+      @source = params[:source].presence if params[:source].is_a?(String)
+      filtered = @source ? payables.where(source_key: @source) : payables
+      @pagy, @payables = pagy(filtered.includes(:supplier).order(:due_on, :id))
+      @outstanding_cents = filtered.where(paid_at: nil, voided_at: nil).sum(:amount_cents)
+      @paid_cents = filtered.where.not(paid_at: nil).sum(:amount_cents)
+    end
+
+    def pay
+      change_payment(:record_payment!, 'Pagamento baixado.')
+    end
+
+    def reverse
+      change_payment(:reverse_payment!, 'Baixa estornada.')
+    end
+
+    private
+
+    def change_payment(action, notice)
+      source = params[:source].presence if params[:source].is_a?(String)
+      payables.find(params[:id]).public_send(action, user: current_user)
+      redirect_to finance_payables_path(source: source), notice: notice, status: :see_other
+    rescue ActiveRecord::RecordInvalid, Settleable::InvalidTransition => e
+      redirect_to finance_payables_path(source: source), alert: e.message, status: :see_other
+    end
+
+    def require_account
+      raise ActiveRecord::RecordNotFound unless current_user.account
+    end
+
+    def payables
+      Payable.where(account_id: current_user.account.id)
+    end
+  end
+end
