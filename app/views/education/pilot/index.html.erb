@@ -1,0 +1,58 @@
+<div class="section-header"><h1>Educação</h1></div>
+<p>Cadastre uma turma, selecione um aluno já cadastrado em Clientes e confirme a matrícula para gerar as parcelas.</p>
+
+<div class="row">
+  <div class="col-lg-6">
+<div class="card"><div class="card-body">
+  <h2 class="h5">Nova turma</h2>
+  <%= render 'shared/snap_form_errors', record: @cohort %>
+  <%= form_with model: @cohort, scope: :cohort, url: education_cohorts_path, local: true do |f| %>
+    <div class="form-group"><%= f.label :course_name, 'Curso' %><%= f.text_field :course_name, required: true, maxlength: 120, class: 'form-control' %></div>
+    <div class="form-group"><%= f.label :name, 'Nome da turma' %><%= f.text_field :name, required: true, maxlength: 120, class: 'form-control' %></div>
+    <div class="form-group"><%= f.label :starts_on, 'Data de início' %><%= f.date_field :starts_on, class: 'form-control' %></div>
+    <div class="form-group"><%= f.label :capacity, 'Vagas' %><%= f.number_field :capacity, required: true, min: 1, max: 10000, class: 'form-control' %></div>
+    <%= f.submit 'Cadastrar turma', class: 'btn btn-primary' %>
+  <% end %>
+  <% if @cohorts.any? %>
+    <h3 class="h6 mt-4">Turmas cadastradas</h3>
+    <ul><% @cohorts.each do |cohort| %><li><%= cohort.course_name %> · <%= cohort.name %> (<%= cohort.capacity %> vagas)</li><% end %></ul>
+  <% end %>
+</div></div>
+  </div>
+  <div class="col-lg-6">
+<div class="card"><div class="card-body">
+  <h2 class="h5">Nova matrícula</h2>
+  <%= render 'shared/snap_form_errors', record: @enrollment %>
+  <% if @cohorts.empty? || @customers.empty? %>
+    <p>Cadastre uma turma e um <%= link_to 'cliente', customers_path %> antes de criar a matrícula.</p>
+  <% else %>
+    <%= form_with model: @enrollment, scope: :enrollment, url: education_enrollments_path, local: true do |f| %>
+      <div class="form-group"><%= f.label :cohort_id, 'Turma' %><%= f.select :cohort_id, @cohorts.map { |cohort| ["#{cohort.course_name} · #{cohort.name}", cohort.id] }, { include_blank: true }, required: true, class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :customer_id, 'Aluno' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :amount, 'Valor total (R$)' %><%= f.text_field :amount, value: @amount, required: true, inputmode: 'decimal', placeholder: '900,00', class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :installments, 'Quantidade de parcelas' %><%= f.number_field :installments, required: true, min: 1, max: 24, class: 'form-control' %></div>
+      <div class="form-group"><%= f.label :first_due_on, 'Primeiro vencimento' %><%= f.date_field :first_due_on, required: true, class: 'form-control' %></div>
+      <%= f.submit 'Salvar rascunho', class: 'btn btn-primary' %>
+    <% end %>
+  <% end %>
+</div></div>
+  </div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h2 class="h5">Matrículas</h2>
+  <% if @enrollments.empty? %><p>Nenhuma matrícula cadastrada.</p><% end %>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>Aluno</th><th>Turma</th><th>Total</th><th>Situação</th><th>Ação</th></tr></thead>
+    <tbody><% @enrollments.each do |enrollment| %>
+      <tr><td><%= enrollment.customer.name %></td><td><%= enrollment.cohort.name %></td>
+        <td><%= number_to_currency(BigDecimal(enrollment.total_cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') %></td>
+        <td><%= enrollment.confirmed_at? ? 'Confirmada' : 'Rascunho' %></td>
+        <td><% if enrollment.confirmed_at? %>
+          <%= link_to 'Ver financeiro', finance_receivables_path %>
+        <% else %>
+          <%= button_to 'Confirmar matrícula', confirm_education_enrollment_path(enrollment), method: :patch, class: 'btn btn-primary btn-sm' %>
+        <% end %></td></tr>
+    <% end %></tbody>
+  </table></div>
+</div></div>

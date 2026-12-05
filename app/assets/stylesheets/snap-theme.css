@@ -148,3 +148,11 @@ body.snap-auth a { color: var(--snap-blue-light); }
 body.snap-auth .login-brand,
 body.snap-auth .login-brand .snap-brand-name,
 body.snap-auth .login-brand .snap-tagline { text-transform: none; letter-spacing: .2px; }
+
+/* Preserve room for installment details without clipping the payment action on desktop. */
+.table.snap-receivables-table > thead > tr > th,
+.table.snap-receivables-table > tbody > tr > td {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  white-space: normal;
+}

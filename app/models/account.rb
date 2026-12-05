@@ -26,6 +26,11 @@ class Account < ApplicationRecord
 
   before_create :set_account_features
 
+  def education_enabled?
+    account_features.joins(:feature).exists?(is_enabled: true, features: { feature_key: FeatureKey::EDUCATION,
+                                                                          is_enabled: true })
+  end
+
   private
 
   def set_account_features

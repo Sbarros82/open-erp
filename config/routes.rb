@@ -56,6 +56,17 @@ Rails.application.routes.draw do
 
   devise_for :users
 
+  get 'education', to: 'education/pilot#index', as: :education
+  post 'education/cohorts', to: 'education/pilot#create_cohort', as: :education_cohorts
+  post 'education/enrollments', to: 'education/pilot#create_enrollment', as: :education_enrollments
+  patch 'education/enrollments/:id/confirm', to: 'education/pilot#confirm', as: :confirm_education_enrollment
+
+  namespace :finance do
+    resources :receivables, only: :index do
+      patch :pay, on: :member
+    end
+  end
+
   resources :stocks do
     member do
       patch :apply_discount

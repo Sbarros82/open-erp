@@ -4,6 +4,7 @@
 class FeatureKey < EnumerateIt::Base
   associate_values(
     stock: 0,
-    bling_integration: 1
+    bling_integration: 1,
+    education: 2
   )
 end

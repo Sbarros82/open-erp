@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 class PurchasesController < ApplicationController
+  before_action :require_account
+  before_action :load_suppliers, only: %i[new edit create update]
   before_action :set_purchase, only: %i[show edit update destroy]
   include Pagy::Backend
   # GET /purchases
   # GET /purchases.json
   def index
-    purchases = Purchase.where(account_id: current_tenant)
+    purchases = company_purchases
     @pagy, @purchases = pagy(purchases)
   end
 
@@ -16,7 +18,7 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/new
   def new
-    @purchase = Purchase.new
+    @purchase = company_purchases.new
     @purchase_products = @purchase.purchase_products.build
   end
 
@@ -26,7 +28,7 @@ class PurchasesController < ApplicationController
   # POST /purchases
   # POST /purchases.json
   def create
-    @purchase = Purchase.new(purchase_params)
+    @purchase = company_purchases.new(purchase_params)
     respond_to do |format|
       if @purchase.save
         format.html { redirect_to @purchase, notice: t('purchases.created') }
@@ -66,7 +68,19 @@ class PurchasesController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_purchase
-    @purchase = Purchase.find(params[:id])
+    @purchase = company_purchases.find(params[:id])
+  end
+
+  def require_account
+    raise ActiveRecord::RecordNotFound unless current_user.account
+  end
+
+  def company_purchases
+    Purchase.where(account_id: current_user.account.id)
+  end
+
+  def load_suppliers
+    @suppliers = Supplier.where(account_id: current_user.account.id).order(:name)
   end
 
   # Never trust parameters from the scary internet, only allow the white list through.

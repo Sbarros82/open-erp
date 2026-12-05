@@ -14,6 +14,18 @@
       </div>
       <div class="snap-company"><%= current_user.account.company_name %></div>
       <ul class="sidebar-menu" data-controller="sidebar">
+        <% if current_user.account.education_enabled? %>
+          <li class="<%= active_nav_item('education/pilot', 'index') %>">
+            <%= link_to education_path, class: 'nav-link' do %>
+              <i class="fas fa-graduation-cap"></i><span>Educação</span>
+            <% end %>
+          </li>
+        <% end %>
+        <li class="<%= active_nav_item('finance/receivables', 'index') %>">
+          <%= link_to finance_receivables_path, class: 'nav-link' do %>
+            <i class="fas fa-wallet"></i><span>Contas a receber</span>
+          <% end %>
+        </li>
         <% if account_policy_enabled? %>
           <li class="menu-header">Gerencial</li>
           <%= render 'shared/sidebar_dropdown', title: t("dashboards.title"), icon: 'fas fa-tachometer-alt' do %>
