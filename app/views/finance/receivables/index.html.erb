@@ -2,7 +2,7 @@
 <div class="card"><div class="card-body">
   <% brl = ->(cents) { number_to_currency(BigDecimal(cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') } %>
   <% if @source %><p>Mostrando cobranças deste lançamento. <%= link_to 'Ver todas', finance_receivables_path %></p><% end %>
-  <p><strong>Em aberto:</strong> <%= brl.call(@outstanding_cents) %> · <strong>Recebido:</strong> <%= brl.call(@paid_cents) %></p>
+  <p><strong>Em aberto:</strong> <%= brl.call(@outstanding_cents) %> · <strong>Recebido:</strong> <%= brl.call(@paid_cents) %> · <%= link_to 'Ver caixa', finance_cash_entries_path %></p>
   <% if @receivables.empty? %><p>Nenhuma parcela cadastrada.</p><% end %>
   <div class="table-responsive"><table class="table snap-receivables-table">
     <thead><tr><th>Cliente</th><th>Origem</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Ação</th></tr></thead>
@@ -11,8 +11,10 @@
         <td><%= receivable.customer.name %></td><td><%= receivable.description %></td>
         <td><%= receivable.installment_number %></td><td><%= receivable.due_on.strftime('%d/%m/%Y') %></td>
         <td class="text-nowrap"><%= brl.call(receivable.amount_cents) %></td>
-        <td><%= receivable.paid_at? ? "Recebido em #{receivable.paid_at.strftime('%d/%m/%Y')}" : (receivable.due_on < Date.current ? 'Vencida' : 'Em aberto') %></td>
-        <td><% unless receivable.paid_at? %>
+        <td><%= receivable.voided_at? ? 'Cancelada' : (receivable.paid_at? ? "Recebido em #{receivable.paid_at.strftime('%d/%m/%Y')}" : (receivable.due_on < Date.current ? 'Vencida' : 'Em aberto')) %></td>
+        <td><% if receivable.paid_at? %>
+          <%= button_to 'Estornar baixa', reverse_finance_receivable_path(receivable, source: @source), method: :patch, class: 'btn btn-outline-secondary btn-sm text-nowrap', form: { data: { turbo_confirm: 'Estornar este recebimento e reabrir a conta?' } } %>
+        <% elsif !receivable.voided_at? %>
           <%= button_to 'Dar baixa', pay_finance_receivable_path(receivable, source: @source), method: :patch, class: 'btn btn-primary btn-sm text-nowrap', form: { data: { turbo_confirm: 'Confirmar o recebimento integral desta parcela?' } } %>
         <% end %></td>
       </tr>

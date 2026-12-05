@@ -71,7 +71,13 @@ Rails.application.routes.draw do
   namespace :finance do
     resources :receivables, only: :index do
       patch :pay, on: :member
+      patch :reverse, on: :member
     end
+    resources :payables, only: :index do
+      patch :pay, on: :member
+      patch :reverse, on: :member
+    end
+    resources :cash_entries, only: :index
   end
 
   resources :stocks do

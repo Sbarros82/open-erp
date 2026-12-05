@@ -33,6 +33,16 @@
             <i class="fas fa-wallet"></i><span>Contas a receber</span>
           <% end %>
         </li>
+        <li class="<%= active_nav_item('finance/payables', 'index') %>">
+          <%= link_to finance_payables_path, class: 'nav-link' do %>
+            <i class="fas fa-file-invoice"></i><span>Contas a pagar</span>
+          <% end %>
+        </li>
+        <li class="<%= active_nav_item('finance/cash_entries', 'index') %>">
+          <%= link_to finance_cash_entries_path, class: 'nav-link' do %>
+            <i class="fas fa-cash-register"></i><span>Caixa</span>
+          <% end %>
+        </li>
         <% if account_policy_enabled? %>
           <li class="menu-header">Gerencial</li>
           <%= render 'shared/sidebar_dropdown', title: t("dashboards.title"), icon: 'fas fa-tachometer-alt' do %>

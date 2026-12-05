@@ -1,0 +1,24 @@
+<div class="section-header"><h1>Caixa</h1></div>
+<p>Movimentações realizadas no ERP. Contas em aberto não entram no caixa, e o saldo não é o saldo bancário.</p>
+<% brl = ->(cents) { number_to_currency(BigDecimal(cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') } %>
+<div class="row">
+  <% [['Entradas registradas', @inflows_cents], ['Saídas registradas', @outflows_cents], ['Saldo registrado', @balance_cents]].each do |label, value| %>
+    <div class="col-md-4"><div class="card"><div class="card-body">
+      <h2 class="h6"><%= label %></h2><p class="h4 mb-0"><%= brl.call(value) %></p>
+    </div></div></div>
+  <% end %>
+</div>
+<div class="card"><div class="card-body">
+  <h2 class="h5">Histórico de baixas e estornos</h2>
+  <% if @entries.empty? %><p>Nenhuma baixa registrada.</p><% end %>
+  <div class="table-responsive"><table class="table snap-receivables-table">
+    <thead><tr><th>Data e hora</th><th>Movimentação</th><th>Tipo</th><th>Valor</th><th>Operador</th></tr></thead>
+    <tbody><% @entries.each do |entry| %>
+      <tr><td class="text-nowrap"><%= entry.occurred_at.strftime('%d/%m/%Y %H:%M') %></td>
+        <td><%= entry.description %></td><td><%= entry.reverses_id ? 'Estorno' : (entry.amount_cents.positive? ? 'Recebimento' : 'Pagamento') %></td>
+        <td class="text-nowrap"><%= brl.call(entry.amount_cents) %></td>
+        <td><%= [entry.recorded_by.first_name, entry.recorded_by.last_name].compact.join(' ').presence || 'Operador cadastrado' %></td></tr>
+    <% end %></tbody>
+  </table></div>
+  <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+</div></div>

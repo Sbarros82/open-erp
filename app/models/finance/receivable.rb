@@ -2,6 +2,7 @@
 
 module Finance
   class Receivable < ApplicationRecord
+    include Settleable
     self.table_name = 'finance_receivables'
 
     belongs_to :account
@@ -11,16 +12,15 @@ module Finance
     validates :amount_cents, :installment_number, numericality: { only_integer: true, greater_than: 0 }
     validate :customer_belongs_to_account
 
-    def record_payment!(user:)
-      raise ArgumentError, 'Empresa inválida para a baixa.' unless user.account&.id == account_id
+    private
 
-      with_lock do
-        update!(paid_at: Time.current, paid_by: user) unless paid_at?
-        self
-      end
+    def cash_source_key
+      "receivable/#{id}"
     end
 
-    private
+    def payment_sign
+      1
+    end
 
     def customer_belongs_to_account
       errors.add(:customer, 'não pertence a esta empresa') if customer && customer.account_id != account_id
