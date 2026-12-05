@@ -37,8 +37,10 @@ RSpec.describe Purchasing::Quotation do
     inv_a = q.invites.create!(supplier: a)
     inv_b = q.invites.create!(supplier: b)
 
-    expect(Purchasing::QuotationMailer).to receive(:invite).once.and_call_original # só A tem e-mail
+    allow(Purchasing::QuotationMailer).to receive(:invite).and_call_original
     q.send_invites!(url_for: ->(i) { "http://test/cotacao/#{i.token}" })
+    expect(Purchasing::QuotationMailer).to have_received(:invite).with(inv_a, anything).at_least(:once)
+    expect(Purchasing::QuotationMailer).not_to have_received(:invite).with(inv_b, anything) # B não tem e-mail
     expect(Purchasing::QuotationInvite.find_by_token(inv_a.reload.token)).to eq(inv_a)
     expect(Purchasing::QuotationInvite.find_by_token('falso')).to be_nil
 

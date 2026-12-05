@@ -16,7 +16,9 @@ module Finance
       @counts = lines.group(:status).count
       preload = { 'matched' => %i[cash_entry reconciled_by], 'posted' => %i[journal_entry reconciliation_rule reconciled_by],
                   'ignored' => %i[reconciled_by] }.fetch(@status, [])
-      @pagy, @lines = pagy(lines.where(status: @status).includes(*preload).ordered, items: 30)
+      scope = lines.where(status: @status).ordered
+      scope = scope.includes(*preload) if preload.any?
+      @pagy, @lines = pagy(scope, items: 30)
       @suggestions = @status == 'pending' ? @lines.to_h { |l| [l.id, Reconciliation::Matcher.new(l)] } : {}
       @last_statement = BankStatement.where(bank_account: @bank_account).order(id: :desc).first
       @rules = ReconciliationRule.includes(:chart_account).ordered

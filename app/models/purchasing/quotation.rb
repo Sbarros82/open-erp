@@ -61,7 +61,7 @@ module Purchasing
 
       transaction do
         update!(status: 'sent', sent_at: Time.current)
-        invites.reject(&:sent_at?).each do |invite|
+        invites.includes(:supplier).reject(&:sent_at?).each do |invite|
           invite.update!(sent_at: Time.current)
           QuotationMailer.invite(invite, url_for.call(invite)).deliver_later if invite.supplier.email.present?
         end
