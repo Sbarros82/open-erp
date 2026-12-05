@@ -54,8 +54,9 @@ RSpec.describe 'Piloto de Clínica do Snap ERP', type: :request do
     expect(appointment.reload.completed_at).to be_present
     expect(receivables.pluck(:amount_cents, :due_on)).to eq([[15_050, Date.current]])
     item = receivables.first
-    patch pay_finance_receivable_path(item)
+    patch pay_finance_receivable_path(item, source: appointment.source_key)
     expect(response).to have_http_status(:see_other)
+    expect(response).to redirect_to(finance_receivables_path(source: appointment.source_key))
     expect(item.reload.paid_by_id).to eq(operator.id)
   end
 end

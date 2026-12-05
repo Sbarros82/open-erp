@@ -24,7 +24,7 @@
           <td><%= appointment.status_label %></td>
           <td>
             <% if appointment.completed_at? %>
-              <%= link_to 'Contas a receber', finance_receivables_path %>
+              <%= link_to 'Ver cobrança', finance_receivables_path(source: appointment.source_key) %>
             <% elsif !appointment.cancelled_at? %>
               <% if appointment.starts_at <= Time.current %>
                 <%= button_to 'Concluir', complete_clinic_appointment_path(appointment), method: :patch,
