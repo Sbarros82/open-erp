@@ -115,6 +115,22 @@ Rails.application.routes.draw do
   patch 'clinic/appointments/:id/complete', to: 'clinic/pilot#complete', as: :complete_clinic_appointment
   patch 'clinic/appointments/:id/cancel', to: 'clinic/pilot#cancel', as: :cancel_clinic_appointment
 
+  namespace :purchasing, path: 'compras' do
+    resources :quotations, path: 'cotacoes', only: %i[index new create show] do
+      post :check_reorder, on: :collection
+      member do
+        post :add_suppliers
+        post :send_invites
+        post :award
+        post :cancel
+      end
+    end
+    get 'estoque-minimo', to: 'reorder_points#index', as: :reorder_points
+    patch 'estoque-minimo', to: 'reorder_points#update_all', as: :update_all_reorder_points
+  end
+  get 'cotacao/:token', to: 'purchasing/supplier_quotes#show', as: :supplier_quote
+  patch 'cotacao/:token', to: 'purchasing/supplier_quotes#update'
+
   namespace :operations do
     get :inventory, to: 'inventory#index'
     post 'inventory/adjust', to: 'inventory#adjust', as: :adjust_inventory

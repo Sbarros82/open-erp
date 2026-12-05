@@ -1,0 +1,20 @@
+<%= render 'finance/shared/header', title: 'Estoque mínimo',
+           subtitle: 'Quando o saldo fica abaixo do mínimo, o produto entra na sugestão de compra e numa cotação automática.' %>
+<div class="section-body"><div class="card"><div class="card-body">
+  <%= form_with url: purchasing_reorder_points_path, method: :get, local: true, class: 'd-flex gap-2 mb-3' do %>
+    <%= text_field_tag :q, params[:q], class: 'form-control', placeholder: 'Buscar produto' %><%= submit_tag 'Buscar', class: 'btn btn-outline-secondary', name: nil %>
+  <% end %>
+  <%= form_with url: update_all_purchasing_reorder_points_path(q: params[:q], page: params[:page]), method: :patch, local: true, data: { turbo: false } do %>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Produto</th><th class="text-end">Saldo</th><th style="width: 160px">Mínimo</th><th style="width: 180px">Repor com</th></tr></thead>
+      <tbody><% @products.each do |p| %>
+        <% balance = @balances.fetch(p.id, 0) %>
+        <tr><td><%= p.name %></td><td class="text-end <%= 'text-danger' if p.min_stock && balance < p.min_stock %>"><%= balance %></td>
+          <td><%= number_field_tag "products[#{p.id}][min_stock]", p.min_stock, min: 1, class: 'form-control form-control-sm', aria: { label: "Mínimo de #{p.name}" } %></td>
+          <td><%= number_field_tag "products[#{p.id}][reorder_quantity]", p.reorder_quantity, min: 1, class: 'form-control form-control-sm', placeholder: '2× mínimo', aria: { label: "Reposição de #{p.name}" } %></td></tr>
+      <% end %></tbody>
+    </table>
+    <%= submit_tag 'Salvar', class: 'btn btn-primary' %>
+  <% end %>
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+</div></div></div>

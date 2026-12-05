@@ -1,0 +1,47 @@
+<%= render 'finance/shared/header', title: 'Cotações com fornecedores',
+           subtitle: 'Peça preço a vários fornecedores por um link, compare as respostas e transforme a melhor em compra.',
+           actions: capture { link_to('Nova cotação', new_purchasing_quotation_path, class: 'btn btn-primary') } %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0">Abaixo do estoque mínimo</h6>
+      <div class="d-flex gap-2">
+        <%= link_to 'Configurar estoque mínimo', purchasing_reorder_points_path, class: 'btn btn-sm btn-outline-secondary' %>
+        <% if @suggestions.any? %>
+          <%= button_to 'Criar cotação com estes itens', check_reorder_purchasing_quotations_path, class: 'btn btn-sm btn-primary', form: { data: { turbo: false } } %>
+        <% end %>
+      </div>
+    </div>
+    <% if @suggestions.empty? %>
+      <p class="text-muted small mb-0">Nada a repor agora. Todo dia o sistema confere o estoque e cria uma cotação em rascunho quando algo passa do mínimo.</p>
+    <% else %>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Produto</th><th class="text-end">Saldo</th><th class="text-end">Mínimo</th><th class="text-end">Sugestão de compra</th></tr></thead>
+        <tbody><% @suggestions.each do |s| %>
+          <tr><td><%= s.product.name %></td><td class="text-end text-danger"><%= s.balance %></td><td class="text-end"><%= s.product.min_stock %></td><td class="text-end"><strong><%= s.quantity %></strong></td></tr>
+        <% end %></tbody>
+      </table>
+    <% end %>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <% if @quotations.empty? %>
+      <p class="text-muted mb-0">Nenhuma cotação ainda.</p>
+    <% else %>
+      <table class="table align-middle">
+        <thead><tr><th>Cotação</th><th>Itens</th><th>Fornecedores</th><th>Respostas até</th><th>Situação</th><th></th></tr></thead>
+        <tbody><% @quotations.each do |q| %>
+          <tr>
+            <td><%= q.label %><% if q.origin == 'auto' %> <span class="badge bg-light text-dark">automática</span><% end %></td>
+            <td><%= q.items.size %></td>
+            <td><%= q.invites.count(&:responded?) %> de <%= q.invites.size %> responderam</td>
+            <td><%= l(q.respond_by) %></td>
+            <td><%= q.status_label %></td>
+            <td class="text-end"><%= link_to 'Abrir', purchasing_quotation_path(q), class: 'btn btn-sm btn-outline-primary' %></td>
+          </tr>
+        <% end %></tbody>
+      </table>
+      <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+    <% end %>
+  </div></div>
+</div>

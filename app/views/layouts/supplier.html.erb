@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <%= csrf_meta_tags %>
+  <title>Cotação - <%= @company %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <%= stylesheet_link_tag 'application', media: 'all' %>
+</head>
+<body style="background:#f4f6fb">
+  <div class="container py-4" style="max-width: 900px">
+    <div class="d-flex align-items-center mb-3">
+      <div>
+        <div class="text-muted small">Pedido de cotação de</div>
+        <h1 class="h4 mb-0"><%= @company %></h1>
+      </div>
+      <div class="ms-auto text-muted small">via <strong>Snap.Erp</strong></div>
+    </div>
+    <% flash.each do |type, message| %>
+      <div class="alert <%= type.to_s == 'alert' ? 'alert-danger' : 'alert-success' %>"><%= message %></div>
+    <% end %>
+    <%= yield %>
+  </div>
+</body>
+</html>
