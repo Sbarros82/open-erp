@@ -22,7 +22,7 @@ module Education
       cohort = cohorts.find_by(id: details[:cohort_id])
       customer = customers.find_by(id: details[:customer_id])
       @enrollment = enrollments.new(cohort: cohort, customer: customer, installments: details[:installments],
-                                    first_due_on: details[:first_due_on], total_cents: parse_cents(details[:amount]))
+                                    first_due_on: details[:first_due_on], total_cents: Finance::Money.parse_cents(details[:amount]))
       @amount = details[:amount]
       if @enrollment.save
         redirect_to education_path, notice: 'Matrícula salva como rascunho.', status: :see_other
@@ -71,13 +71,6 @@ module Education
     def render_dashboard
       prepare_dashboard
       render :index, status: :unprocessable_entity
-    end
-
-    def parse_cents(raw)
-      text = raw.to_s.strip
-      return unless text.match?(/\A[0-9]{1,8}(?:[.,][0-9]{1,2})?\z/)
-
-      (BigDecimal(text.tr(',', '.')) * 100).to_i
     end
   end
 end

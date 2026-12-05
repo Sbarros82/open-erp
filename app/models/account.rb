@@ -27,11 +27,19 @@ class Account < ApplicationRecord
   before_create :set_account_features
 
   def education_enabled?
-    account_features.joins(:feature).exists?(is_enabled: true, features: { feature_key: FeatureKey::EDUCATION,
-                                                                          is_enabled: true })
+    snap_module_enabled?(FeatureKey::EDUCATION)
+  end
+
+  def clinic_enabled?
+    snap_module_enabled?(FeatureKey::CLINIC)
   end
 
   private
+
+  def snap_module_enabled?(feature_key)
+    account_features.joins(:feature).exists?(is_enabled: true, features: { feature_key: feature_key,
+                                                                          is_enabled: true })
+  end
 
   def set_account_features
     features << Feature.where(feature_key: [FeatureKey::STOCK, FeatureKey::BLING_INTEGRATION])
