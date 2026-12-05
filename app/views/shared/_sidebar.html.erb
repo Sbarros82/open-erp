@@ -12,22 +12,31 @@
           <%= image_tag('snap-erp-mark.svg', alt: 'Snap.Erp', class: 'snap-logo') %>
         <% end %>
       </div>
-      <div class="snap-company"><%= current_user.account.company_name %></div>
+      <div class="snap-company"><%= workspace_account&.company_name %></div>
       <ul class="sidebar-menu" data-controller="sidebar">
-        <% if current_user.account.education_enabled? %>
+        <% if workspace_owner? %>
+          <li><%= link_to 'Acessos da equipe', team_memberships_path, class: 'nav-link' %></li>
+        <% else %>
+          <li><%= link_to 'Meu trabalho', team_home_path, class: 'nav-link' %></li>
+          <% if workspace_access?(:education) || workspace_access?(:clinic) %>
+            <li><%= link_to 'Clientes', customers_path, class: 'nav-link' %></li>
+          <% end %>
+        <% end %>
+        <% if workspace_access?(:education) %>
           <li class="<%= active_nav_item('education/pilot', 'index') %>">
             <%= link_to education_path, class: 'nav-link' do %>
               <i class="fas fa-graduation-cap"></i><span>Educação</span>
             <% end %>
           </li>
         <% end %>
-        <% if current_user.account.clinic_enabled? %>
+        <% if workspace_access?(:clinic) %>
           <li class="<%= active_nav_item('clinic/pilot', 'index') %>">
             <%= link_to clinic_path, class: 'nav-link' do %>
               <i class="fas fa-calendar"></i><span>Clínica</span>
             <% end %>
           </li>
         <% end %>
+        <% if workspace_access?(:finance) %>
         <li class="<%= active_nav_item('finance/receivables', 'index') %>">
           <%= link_to finance_receivables_path, class: 'nav-link' do %>
             <i class="fas fa-wallet"></i><span>Contas a receber</span>
@@ -43,6 +52,8 @@
             <i class="fas fa-cash-register"></i><span>Caixa</span>
           <% end %>
         </li>
+        <% end %>
+        <% if workspace_owner? %>
         <li class="<%= active_nav_item('operations/documents', 'index') if params[:kind] == 'purchase' %>">
           <%= link_to operations_documents_path(kind: 'purchase'), class: 'nav-link' do %>
             <i class="fas fa-truck"></i><span>Compras do ERP</span>
@@ -259,6 +270,7 @@
           <li class="<%= active_nav_item('bling_module_situations', 'new') %>">
             <%= link_to t("bling_module_situations.create"), new_bling_module_situation_path, class: 'nav-link' %>
           </li>
+        <% end %>
         <% end %>
       </ul>
     </aside>

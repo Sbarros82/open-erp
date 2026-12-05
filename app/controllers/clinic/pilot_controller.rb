@@ -2,6 +2,8 @@
 
 module Clinic
   class PilotController < ApplicationController
+    protect_from_forgery with: :exception
+
     before_action :require_clinic
 
     def index
@@ -63,23 +65,23 @@ module Clinic
     private
 
     def require_clinic
-      raise ActiveRecord::RecordNotFound unless current_user.account&.clinic_enabled?
+      raise ActiveRecord::RecordNotFound unless current_user.workspace_account&.clinic_enabled?
     end
 
     def professionals
-      Professional.where(account_id: current_user.account.id)
+      Professional.where(account_id: current_user.workspace_account.id)
     end
 
     def procedures
-      Procedure.where(account_id: current_user.account.id)
+      Procedure.where(account_id: current_user.workspace_account.id)
     end
 
     def appointments
-      Appointment.where(account_id: current_user.account.id)
+      Appointment.where(account_id: current_user.workspace_account.id)
     end
 
     def customers
-      Customer.where(account_id: current_user.account.id)
+      Customer.where(account_id: current_user.workspace_account.id)
     end
 
     def selected_day

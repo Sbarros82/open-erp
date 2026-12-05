@@ -9,6 +9,8 @@ O [piloto de Clínica](docs/snap-erp/piloto-clinica.md) adiciona agenda por prof
 
 O [núcleo operacional](docs/snap-erp/nucleo-operacional.md) reúne compras, vendas e estoque com contas a pagar/receber, baixas e estornos no caixa.
 
+O [assistente de acessos](docs/snap-erp/acessos.md) orienta a criação de logins individuais com permissões por empresa e perfil.
+
 ## Base Open ERP
 
 [README TO ENGLISH SPEAKERS](https://github.com/Purple-Stock/open-erp/blob/main/README-english-version.MD)

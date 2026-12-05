@@ -29,16 +29,36 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
   has_one :account
-  before_validation :set_account
-  after_create :assign_account
+  has_one :team_membership, inverse_of: :user
+  attribute :invited_team_member, :boolean, default: false
+  before_validation :set_account, on: :create, unless: :invited_team_member?
 
-  def assign_account
-    ac = Account.find_by(user_id: id)
-    ac.update(company_name:)
+  def workspace_account
+    team_membership ? (Account.find(team_membership.account_id) unless team_membership.revoked_at?) : account
+  end
+
+  def workspace_owner?
+    team_membership.nil? && account.present?
+  end
+
+  def workspace_access?(area)
+    company = workspace_account
+    return false unless company
+    return false unless TeamMembership.area_enabled?(company, area)
+
+    workspace_owner? || TeamMembership::PROFILES.dig(team_membership&.role, :area) == area
+  end
+
+  def active_for_authentication?
+    super && !team_membership&.revoked_at?
+  end
+
+  def inactive_message
+    team_membership&.revoked_at? ? :inactive : super
   end
 
   def set_account
-    build_account
+    build_account(company_name: company_name) unless account
   end
 
   def send_devise_notification(notification, *args)

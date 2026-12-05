@@ -19,6 +19,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class Account < ApplicationRecord
+  has_many :team_memberships
   has_many :account_features
   has_many :features, through: :account_features
 

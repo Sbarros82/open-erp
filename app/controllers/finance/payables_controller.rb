@@ -2,6 +2,8 @@
 
 module Finance
   class PayablesController < ApplicationController
+    protect_from_forgery with: :exception
+
     include Pagy::Backend
 
     before_action :require_account
@@ -33,11 +35,11 @@ module Finance
     end
 
     def require_account
-      raise ActiveRecord::RecordNotFound unless current_user.account
+      raise ActiveRecord::RecordNotFound unless current_user.workspace_account
     end
 
     def payables
-      Payable.where(account_id: current_user.account.id)
+      Payable.where(account_id: current_user.workspace_account.id)
     end
   end
 end

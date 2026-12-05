@@ -2,6 +2,8 @@
 
 module Education
   class PilotController < ApplicationController
+    protect_from_forgery with: :exception
+
     before_action :require_education
 
     def index
@@ -45,19 +47,19 @@ module Education
     private
 
     def require_education
-      raise ActiveRecord::RecordNotFound unless current_user.account&.education_enabled?
+      raise ActiveRecord::RecordNotFound unless current_user.workspace_account&.education_enabled?
     end
 
     def cohorts
-      Cohort.where(account_id: current_user.account.id)
+      Cohort.where(account_id: current_user.workspace_account.id)
     end
 
     def enrollments
-      Enrollment.where(account_id: current_user.account.id)
+      Enrollment.where(account_id: current_user.workspace_account.id)
     end
 
     def customers
-      Customer.where(account_id: current_user.account.id)
+      Customer.where(account_id: current_user.workspace_account.id)
     end
 
     def prepare_dashboard

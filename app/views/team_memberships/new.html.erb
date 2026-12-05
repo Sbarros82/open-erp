@@ -1,0 +1,29 @@
+<div class="section-header"><h1>Assistente de acessos</h1></div>
+<div class="card"><div class="card-body">
+  <p class="text-muted">Passo 1 de 2</p>
+  <h2 class="h5">Identifique a pessoa e escolha um perfil</h2>
+  <% if flash[:alert].present? %><p class="alert alert-danger" role="alert"><%= flash[:alert] %></p><% end %>
+  <%= form_with scope: :access, url: review_team_memberships_path, local: true, data: { turbo: false } do |form| %>
+    <div class="mb-3">
+      <%= form.label :first_name, 'Nome' %>
+      <%= form.text_field :first_name, value: @details['first_name'], required: true, maxlength: 80, class: 'form-control' %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :email, 'E-mail de trabalho' %>
+      <%= form.email_field :email, value: @details['email'], required: true, maxlength: 254, class: 'form-control' %>
+    </div>
+    <fieldset class="mb-3">
+      <legend class="h6">O que essa pessoa precisa fazer?</legend>
+      <% @profiles.each do |role, profile| %>
+        <div class="form-check border rounded p-3 mb-2">
+          <%= form.radio_button :role, role, checked: @details['role'] == role, required: true, class: 'ms-1 me-1' %>
+          <%= form.label :role, profile[:label], value: role, class: 'fw-bold' %>
+          <p class="mb-0 ms-4"><%= profile[:description] %></p>
+        </div>
+      <% end %>
+      <p class="text-muted">Só aparecem perfis para módulos habilitados nesta empresa.</p>
+    </fieldset>
+    <%= form.submit 'Revisar acesso', class: 'btn btn-primary' %>
+    <%= link_to 'Cancelar', team_memberships_path, class: 'btn btn-light' %>
+  <% end %>
+</div></div>

@@ -1,0 +1,18 @@
+<div class="section-header"><h1>Meu trabalho</h1></div>
+<div class="card"><div class="card-body">
+  <h2 class="h5"><%= workspace_account.company_name %></h2>
+  <% if workspace_access?(:education) %>
+    <p>Acompanhe turmas e matrículas.</p>
+    <%= link_to 'Abrir Educação', education_path, class: 'btn btn-primary' %>
+  <% elsif workspace_access?(:clinic) %>
+    <p>Organize a agenda e os atendimentos.</p>
+    <%= link_to 'Abrir Clínica', clinic_path, class: 'btn btn-primary' %>
+  <% elsif workspace_access?(:finance) %>
+    <p>Consulte contas e movimentações do caixa.</p>
+    <%= link_to 'Contas a receber', finance_receivables_path, class: 'btn btn-primary' %>
+    <%= link_to 'Contas a pagar', finance_payables_path, class: 'btn btn-outline-primary' %>
+    <%= link_to 'Caixa', finance_cash_entries_path, class: 'btn btn-outline-primary' %>
+  <% else %>
+    <p>Nenhum módulo está liberado para o seu perfil no momento. Fale com o administrador da empresa.</p>
+  <% end %>
+</div></div>

@@ -2,6 +2,8 @@
 require 'customer/import_customer_csv'
 
 class CustomersController < ApplicationController
+  protect_from_forgery with: :exception
+
   before_action :set_customer, only: %i[show edit update destroy]
   include Pagy::Backend
   # GET /customers
@@ -90,7 +92,7 @@ class CustomersController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_customer
-    @customer = Customer.find(params[:id])
+    @customer = Customer.where(account_id: current_tenant.id).find(params[:id])
   end
 
   # Never trust parameters from the scary internet, only allow the white list through.

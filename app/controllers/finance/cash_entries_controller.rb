@@ -5,7 +5,7 @@ module Finance
     include Pagy::Backend
 
     def index
-      account = current_user.account
+      account = current_user.workspace_account
       raise ActiveRecord::RecordNotFound unless account
 
       entries = CashEntry.where(account: account)

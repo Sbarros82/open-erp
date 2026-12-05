@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_003100) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -762,6 +762,20 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_003100) do
     t.index ["account_id"], name: "index_tailors_on_account_id"
   end
 
+  create_table "team_memberships", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "created_by_id", null: false
+    t.string "role", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_team_memberships_on_account_id"
+    t.index ["created_by_id"], name: "index_team_memberships_on_created_by_id"
+    t.index ["user_id"], name: "index_team_memberships_on_user_id", unique: true
+    t.check_constraint "role::text = ANY (ARRAY['secretary'::character varying::text, 'reception'::character varying::text, 'finance'::character varying::text])", name: "team_memberships_valid_role"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -840,4 +854,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_003100) do
   add_foreign_key "sales", "customers"
   add_foreign_key "simplo_items", "products"
   add_foreign_key "simplo_items", "simplo_orders"
+  add_foreign_key "team_memberships", "accounts"
+  add_foreign_key "team_memberships", "users"
+  add_foreign_key "team_memberships", "users", column: "created_by_id"
 end

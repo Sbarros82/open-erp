@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class HomeController < ApplicationController
+  prepend_before_action :redirect_team_home, only: :index
+
   before_action :refresh_token, :default_initial_date, :default_final_date, :date_range, :bling_order_items,
                 :current_done_order_items, :set_monthly_revenue_estimation, :token_expires_at,
                 :get_in_progress_order_items, :get_printed_order_items, :get_fulfilled_order_items, 
@@ -26,6 +28,11 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def redirect_team_home
+    redirect_to team_home_path if current_user&.team_membership
+  end
+
 
   def token_expires_at
     @token_expires_at = BlingDatum.find_by(account_id: current_tenant.id).try(:expires_at)
