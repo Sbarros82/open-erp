@@ -53,7 +53,7 @@ class ApplicationController < ActionController::Base
               when 'team/home', 'locales' then true
               when 'education/pilot' then workspace_access?(:education)
               when 'clinic/pilot' then workspace_access?(:clinic) && %w[index create_appointment complete cancel].include?(action_name)
-              when 'finance/cash_entries', 'finance/payables', 'finance/receivables' then workspace_access?(:finance)
+              when 'finance/cash_entries', 'finance/payables', 'finance/receivables', 'finance/reconciliations' then workspace_access?(:finance)
               when 'customers'
                 (workspace_access?(:education) || workspace_access?(:clinic)) &&
                   %w[index new create show edit update].include?(action_name)

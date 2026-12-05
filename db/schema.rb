@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -245,8 +245,26 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "settlement_default", default: false, null: false
     t.index ["account_id"], name: "index_finance_bank_accounts_on_account_id"
     t.index ["chart_account_id"], name: "index_finance_bank_accounts_on_chart_account_id"
+  end
+
+  create_table "finance_bank_statements", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "bank_account_id", null: false
+    t.bigint "imported_by_id", null: false
+    t.string "file_name", null: false
+    t.date "starts_on"
+    t.date "ends_on"
+    t.bigint "ledger_balance_cents"
+    t.integer "lines_count", default: 0, null: false
+    t.integer "skipped_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_finance_bank_statements_on_account_id"
+    t.index ["bank_account_id"], name: "index_finance_bank_statements_on_bank_account_id"
+    t.index ["imported_by_id"], name: "index_finance_bank_statements_on_imported_by_id"
   end
 
   create_table "finance_cash_entries", force: :cascade do |t|
@@ -259,9 +277,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.datetime "occurred_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "bank_account_id"
     t.index ["account_id", "occurred_at"], name: "index_finance_cash_entries_period"
     t.index ["account_id", "source_key"], name: "index_finance_cash_entries_source"
     t.index ["account_id"], name: "index_finance_cash_entries_on_account_id"
+    t.index ["bank_account_id"], name: "index_finance_cash_entries_on_bank_account_id"
     t.index ["recorded_by_id"], name: "index_finance_cash_entries_on_recorded_by_id"
     t.index ["reverses_id"], name: "index_finance_cash_entries_on_reverses_id", unique: true
     t.check_constraint "amount_cents <> 0", name: "finance_cash_entries_nonzero_amount"
@@ -356,6 +376,21 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.check_constraint "paid_at IS NULL OR voided_at IS NULL", name: "finance_payables_payment_or_void"
   end
 
+  create_table "finance_posting_rules", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "event", null: false
+    t.string "origin", null: false
+    t.bigint "chart_account_id", null: false
+    t.bigint "cost_center_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "event", "origin"], name: "idx_finance_posting_rules_identity", unique: true
+    t.index ["account_id"], name: "index_finance_posting_rules_on_account_id"
+    t.index ["chart_account_id"], name: "index_finance_posting_rules_on_chart_account_id"
+    t.index ["cost_center_id"], name: "index_finance_posting_rules_on_cost_center_id"
+    t.check_constraint "event::text = ANY (ARRAY['receipt'::character varying, 'payment'::character varying]::text[])", name: "finance_posting_rules_valid_event"
+  end
+
   create_table "finance_receivables", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "customer_id", null: false
@@ -377,6 +412,50 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.check_constraint "(paid_at IS NULL) = (paid_by_id IS NULL)", name: "finance_receivables_payment_audit"
     t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_receivables_valid_amount"
     t.check_constraint "paid_at IS NULL OR voided_at IS NULL", name: "finance_receivables_payment_or_void"
+  end
+
+  create_table "finance_reconciliation_rules", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "pattern", null: false
+    t.string "direction", default: "debit", null: false
+    t.bigint "chart_account_id", null: false
+    t.bigint "cost_center_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_finance_reconciliation_rules_on_account_id"
+    t.index ["chart_account_id"], name: "index_finance_reconciliation_rules_on_chart_account_id"
+    t.index ["cost_center_id"], name: "index_finance_reconciliation_rules_on_cost_center_id"
+    t.check_constraint "direction::text = ANY (ARRAY['debit'::character varying, 'credit'::character varying, 'any'::character varying]::text[])", name: "finance_reconciliation_rules_direction"
+  end
+
+  create_table "finance_statement_lines", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "bank_statement_id", null: false
+    t.bigint "bank_account_id", null: false
+    t.string "fitid", null: false
+    t.date "posted_on", null: false
+    t.bigint "amount_cents", null: false
+    t.string "name"
+    t.string "memo"
+    t.string "status", default: "pending", null: false
+    t.bigint "cash_entry_id"
+    t.bigint "journal_entry_id"
+    t.bigint "reconciliation_rule_id"
+    t.bigint "reconciled_by_id"
+    t.datetime "reconciled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status", "posted_on"], name: "idx_finance_statement_lines_queue"
+    t.index ["account_id"], name: "index_finance_statement_lines_on_account_id"
+    t.index ["bank_account_id", "fitid"], name: "idx_finance_statement_lines_fitid", unique: true
+    t.index ["bank_account_id"], name: "index_finance_statement_lines_on_bank_account_id"
+    t.index ["bank_statement_id"], name: "index_finance_statement_lines_on_bank_statement_id"
+    t.index ["cash_entry_id"], name: "index_finance_statement_lines_on_cash_entry_id", unique: true
+    t.index ["journal_entry_id"], name: "index_finance_statement_lines_on_journal_entry_id"
+    t.index ["reconciled_by_id"], name: "index_finance_statement_lines_on_reconciled_by_id"
+    t.index ["reconciliation_rule_id"], name: "index_finance_statement_lines_on_reconciliation_rule_id"
+    t.check_constraint "amount_cents <> 0", name: "finance_statement_lines_nonzero"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'matched'::character varying, 'posted'::character varying, 'ignored'::character varying]::text[])", name: "finance_statement_lines_status"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -658,6 +737,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.string "tipo_estoque"
     t.string "lancamento_estoque"
     t.jsonb "componentes"
+    t.integer "min_stock"
+    t.integer "reorder_quantity"
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["category_id"], name: "index_products_on_category_id"
   end
@@ -684,6 +765,66 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
     t.bigint "account_id"
     t.index ["account_id"], name: "index_purchases_on_account_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
+  end
+
+  create_table "purchasing_quotation_invites", force: :cascade do |t|
+    t.bigint "quotation_id", null: false
+    t.bigint "supplier_id", null: false
+    t.datetime "sent_at"
+    t.datetime "viewed_at"
+    t.datetime "responded_at"
+    t.integer "delivery_days"
+    t.string "payment_terms"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quotation_id", "supplier_id"], name: "idx_purchasing_quotation_invites_supplier", unique: true
+    t.index ["quotation_id"], name: "index_purchasing_quotation_invites_on_quotation_id"
+    t.index ["supplier_id"], name: "index_purchasing_quotation_invites_on_supplier_id"
+  end
+
+  create_table "purchasing_quotation_items", force: :cascade do |t|
+    t.bigint "quotation_id", null: false
+    t.bigint "product_id", null: false
+    t.integer "quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_purchasing_quotation_items_on_product_id"
+    t.index ["quotation_id", "product_id"], name: "idx_purchasing_quotation_items_product", unique: true
+    t.index ["quotation_id"], name: "index_purchasing_quotation_items_on_quotation_id"
+    t.check_constraint "quantity > 0", name: "purchasing_quotation_items_positive"
+  end
+
+  create_table "purchasing_quotation_prices", force: :cascade do |t|
+    t.bigint "invite_id", null: false
+    t.bigint "item_id", null: false
+    t.bigint "unit_price_cents"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invite_id", "item_id"], name: "idx_purchasing_quotation_prices_item", unique: true
+    t.index ["invite_id"], name: "index_purchasing_quotation_prices_on_invite_id"
+    t.index ["item_id"], name: "index_purchasing_quotation_prices_on_item_id"
+    t.check_constraint "unit_price_cents IS NULL OR unit_price_cents > 0", name: "purchasing_quotation_prices_positive"
+  end
+
+  create_table "purchasing_quotations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "draft", null: false
+    t.string "origin", default: "manual", null: false
+    t.bigint "created_by_id"
+    t.date "respond_by", null: false
+    t.text "notes"
+    t.datetime "sent_at"
+    t.bigint "awarded_invite_id"
+    t.bigint "purchase_document_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "number"], name: "index_purchasing_quotations_on_account_id_and_number", unique: true
+    t.index ["account_id"], name: "index_purchasing_quotations_on_account_id"
+    t.index ["created_by_id"], name: "index_purchasing_quotations_on_created_by_id"
+    t.index ["purchase_document_id"], name: "index_purchasing_quotations_on_purchase_document_id"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'sent'::character varying, 'closed'::character varying, 'cancelled'::character varying]::text[])", name: "purchasing_quotations_status"
   end
 
   create_table "revenue_estimations", force: :cascade do |t|
@@ -907,7 +1048,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
   add_foreign_key "education_enrollments", "customers"
   add_foreign_key "education_enrollments", "education_cohorts", column: "cohort_id"
   add_foreign_key "finance_bank_accounts", "finance_chart_accounts", column: "chart_account_id"
+  add_foreign_key "finance_bank_statements", "accounts"
+  add_foreign_key "finance_bank_statements", "finance_bank_accounts", column: "bank_account_id"
+  add_foreign_key "finance_bank_statements", "users", column: "imported_by_id"
   add_foreign_key "finance_cash_entries", "accounts"
+  add_foreign_key "finance_cash_entries", "finance_bank_accounts", column: "bank_account_id"
   add_foreign_key "finance_cash_entries", "finance_cash_entries", column: "reverses_id"
   add_foreign_key "finance_cash_entries", "users", column: "recorded_by_id"
   add_foreign_key "finance_chart_accounts", "finance_chart_accounts", column: "parent_id"
@@ -917,9 +1062,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
   add_foreign_key "finance_payables", "accounts"
   add_foreign_key "finance_payables", "suppliers"
   add_foreign_key "finance_payables", "users", column: "paid_by_id"
+  add_foreign_key "finance_posting_rules", "accounts"
+  add_foreign_key "finance_posting_rules", "finance_chart_accounts", column: "chart_account_id"
+  add_foreign_key "finance_posting_rules", "finance_cost_centers", column: "cost_center_id"
   add_foreign_key "finance_receivables", "accounts"
   add_foreign_key "finance_receivables", "customers"
   add_foreign_key "finance_receivables", "users", column: "paid_by_id"
+  add_foreign_key "finance_reconciliation_rules", "accounts"
+  add_foreign_key "finance_reconciliation_rules", "finance_chart_accounts", column: "chart_account_id"
+  add_foreign_key "finance_reconciliation_rules", "finance_cost_centers", column: "cost_center_id"
+  add_foreign_key "finance_statement_lines", "accounts"
+  add_foreign_key "finance_statement_lines", "finance_bank_accounts", column: "bank_account_id"
+  add_foreign_key "finance_statement_lines", "finance_bank_statements", column: "bank_statement_id"
+  add_foreign_key "finance_statement_lines", "finance_cash_entries", column: "cash_entry_id"
+  add_foreign_key "finance_statement_lines", "finance_journal_entries", column: "journal_entry_id"
+  add_foreign_key "finance_statement_lines", "finance_reconciliation_rules", column: "reconciliation_rule_id", on_delete: :nullify
+  add_foreign_key "finance_statement_lines", "users", column: "reconciled_by_id"
   add_foreign_key "group_products", "groups"
   add_foreign_key "group_products", "products"
   add_foreign_key "operations_document_items", "operations_documents", column: "document_id"
@@ -942,6 +1100,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_120000) do
   add_foreign_key "purchase_products", "products"
   add_foreign_key "purchase_products", "purchases"
   add_foreign_key "purchases", "suppliers"
+  add_foreign_key "purchasing_quotation_invites", "purchasing_quotations", column: "quotation_id"
+  add_foreign_key "purchasing_quotation_invites", "suppliers"
+  add_foreign_key "purchasing_quotation_items", "products"
+  add_foreign_key "purchasing_quotation_items", "purchasing_quotations", column: "quotation_id"
+  add_foreign_key "purchasing_quotation_prices", "purchasing_quotation_invites", column: "invite_id"
+  add_foreign_key "purchasing_quotation_prices", "purchasing_quotation_items", column: "item_id"
+  add_foreign_key "purchasing_quotations", "accounts"
+  add_foreign_key "purchasing_quotations", "operations_documents", column: "purchase_document_id"
+  add_foreign_key "purchasing_quotations", "purchasing_quotation_invites", column: "awarded_invite_id"
+  add_foreign_key "purchasing_quotations", "users", column: "created_by_id"
   add_foreign_key "sale_products", "products"
   add_foreign_key "sale_products", "sales"
   add_foreign_key "sales", "customers"
