@@ -37,8 +37,8 @@ RSpec.describe Purchasing::Quotation do
     inv_a = q.invites.create!(supplier: a)
     inv_b = q.invites.create!(supplier: b)
 
-    expect { q.send_invites!(url_for: ->(i) { "http://test/cotacao/#{i.token}" }) }
-      .to have_enqueued_mail(Purchasing::QuotationMailer, :invite).once # só A tem e-mail
+    expect(Purchasing::QuotationMailer).to receive(:invite).once.and_call_original # só A tem e-mail
+    q.send_invites!(url_for: ->(i) { "http://test/cotacao/#{i.token}" })
     expect(Purchasing::QuotationInvite.find_by_token(inv_a.reload.token)).to eq(inv_a)
     expect(Purchasing::QuotationInvite.find_by_token('falso')).to be_nil
 

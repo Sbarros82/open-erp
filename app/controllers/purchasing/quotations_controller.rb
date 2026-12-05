@@ -79,7 +79,8 @@ module Purchasing
     private
 
     def set_quotation
-      @quotation = Quotation.includes(items: :product, invites: %i[supplier prices]).find(params[:id])
+      scope = action_name == 'show' ? Quotation.includes(items: :product, invites: %i[supplier prices]) : Quotation
+      @quotation = scope.find(params[:id])
     end
 
     def products

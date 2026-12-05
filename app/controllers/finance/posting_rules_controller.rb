@@ -12,7 +12,7 @@ module Finance
     def update_all
       saved = 0
       PostingRule.transaction do
-        Array(params[:rules]&.to_unsafe_h).each_value do |attrs|
+        (params[:rules]&.to_unsafe_h || {}).each_value do |attrs|
           event, origin = attrs.values_at('event', 'origin')
           next unless PostingRule::ORIGINS.dig(event, origin)
 

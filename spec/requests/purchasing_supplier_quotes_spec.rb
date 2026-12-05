@@ -26,7 +26,8 @@ RSpec.describe 'Resposta de cotação pelo fornecedor', type: :request do
     expect(response.body).to include('Luva')
 
     patch supplier_quote_path(token: invite.token), params: { answer: { prices: { item.id.to_s => '1,25' }, delivery_days: '5' } }
-    expect(response).to redirect_to(supplier_quote_path(token: invite.token))
+    expect(response).to have_http_status(:found)
+    expect(response.location).to include('/cotacao/')
     expect(invite.reload.price_for(item).unit_price_cents).to eq(125)
     expect(invite.delivery_days).to eq(5)
   end

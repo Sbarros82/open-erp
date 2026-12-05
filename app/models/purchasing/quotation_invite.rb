@@ -29,7 +29,7 @@ module Purchasing
     end
 
     def price_for(item)
-      prices.find { |p| p.item_id == item.id }
+      prices.to_a.find { |p| p.item_id == item.id }
     end
 
     def total_cents
@@ -37,7 +37,7 @@ module Purchasing
     end
 
     def quoted_items_count
-      prices.count { |p| p.unit_price_cents.present? }
+      prices.to_a.count { |p| p.unit_price_cents.present? }
     end
 
     # Grava a resposta do fornecedor. Itens sem preço ficam como "não fornece".

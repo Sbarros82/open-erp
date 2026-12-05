@@ -14,7 +14,9 @@ module Finance
       @status = StatementLine::STATUSES.key?(params[:status]) ? params[:status] : 'pending'
       lines = StatementLine.where(bank_account: @bank_account)
       @counts = lines.group(:status).count
-      @pagy, @lines = pagy(lines.where(status: @status).includes(:cash_entry, :journal_entry, :reconciliation_rule).ordered, items: 30)
+      preload = { 'matched' => %i[cash_entry reconciled_by], 'posted' => %i[journal_entry reconciliation_rule reconciled_by],
+                  'ignored' => %i[reconciled_by] }.fetch(@status, [])
+      @pagy, @lines = pagy(lines.where(status: @status).includes(*preload).ordered, items: 30)
       @suggestions = @status == 'pending' ? @lines.to_h { |l| [l.id, Reconciliation::Matcher.new(l)] } : {}
       @last_statement = BankStatement.where(bank_account: @bank_account).order(id: :desc).first
       @rules = ReconciliationRule.includes(:chart_account).ordered
