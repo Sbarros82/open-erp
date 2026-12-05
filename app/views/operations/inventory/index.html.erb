@@ -1,0 +1,42 @@
+<div class="section-header"><h1>Estoque do ERP</h1></div>
+<p>Saldos do novo módulo. O estoque antigo não é importado automaticamente. Confira a contagem antes de lançar o saldo inicial.</p>
+<div class="row">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h2 class="h5">Saldo atual</h2>
+    <div class="table-responsive"><table class="table snap-receivables-table">
+      <thead><tr><th>Produto</th><th>SKU</th><th>Saldo</th></tr></thead>
+      <tbody><% @products.each do |product| %>
+        <tr><td><%= product.name %></td><td><%= product.sku.presence || 'Não informado' %></td><td><%= @balances.fetch(product.id, 0) %></td></tr>
+      <% end %></tbody>
+    </table></div>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h5">Ajuste de estoque</h2>
+    <p>Use quantidade positiva para entrada e negativa para saída. O motivo e o operador ficam no histórico.</p>
+    <% if @catalog.empty? %>
+      <p>Cadastre um <%= link_to 'produto', products_path %> para começar.</p>
+    <% else %>
+      <%= form_with url: operations_adjust_inventory_path, local: true do %>
+        <%= hidden_field_tag 'adjustment[token]', @adjustment_token %>
+        <div class="form-group"><%= label_tag 'adjustment_product_id', 'Produto' %><%= select_tag 'adjustment[product_id]', options_from_collection_for_select(@catalog, :id, :name), include_blank: true, id: 'adjustment_product_id', required: true, class: 'form-control' %></div>
+        <div class="form-group"><%= label_tag 'adjustment_quantity', 'Quantidade' %><%= number_field_tag 'adjustment[quantity]', nil, min: -100000, max: 100000, id: 'adjustment_quantity', required: true, class: 'form-control' %></div>
+        <div class="form-group"><%= label_tag 'adjustment_reason', 'Motivo' %><%= text_field_tag 'adjustment[reason]', nil, minlength: 3, maxlength: 160, id: 'adjustment_reason', required: true, placeholder: 'Ex.: contagem inicial', class: 'form-control' %></div>
+        <%= submit_tag 'Registrar ajuste', class: 'btn btn-primary' %>
+      <% end %>
+    <% end %>
+  </div></div></div>
+</div>
+<div class="card"><div class="card-body">
+  <h2 class="h5">Últimas movimentações</h2>
+  <% if @recent.empty? %><p>Nenhuma movimentação registrada.</p><% end %>
+  <div class="table-responsive"><table class="table snap-receivables-table">
+    <thead><tr><th>Data e hora</th><th>Produto</th><th>Movimentação</th><th>Quantidade</th><th>Operador</th></tr></thead>
+    <tbody><% @recent.each do |movement| %>
+      <tr><td class="text-nowrap"><%= movement.occurred_at.strftime('%d/%m/%Y %H:%M') %></td>
+        <td><%= movement.product.name %></td><td><%= movement.description %></td>
+        <td><%= format('%+d', movement.quantity_delta) %></td><td><%= movement.recorded_by.first_name.presence || 'Operador cadastrado' %></td>
+      </tr>
+    <% end %></tbody>
+  </table></div>
+</div></div>

@@ -68,6 +68,17 @@ Rails.application.routes.draw do
   patch 'clinic/appointments/:id/complete', to: 'clinic/pilot#complete', as: :complete_clinic_appointment
   patch 'clinic/appointments/:id/cancel', to: 'clinic/pilot#cancel', as: :cancel_clinic_appointment
 
+  namespace :operations do
+    get :inventory, to: 'inventory#index'
+    post 'inventory/adjust', to: 'inventory#adjust', as: :adjust_inventory
+    scope ':kind', constraints: { kind: /purchase|sale/ } do
+      resources :documents, only: %i[index new create show] do
+        patch :confirm, on: :member
+        patch :cancel, on: :member
+      end
+    end
+  end
+
   namespace :finance do
     resources :receivables, only: :index do
       patch :pay, on: :member

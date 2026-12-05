@@ -7,6 +7,8 @@ O Snap ERP adapta a base Open ERP para micro e pequenas empresas. O [piloto modu
 
 O [piloto de Clínica](docs/snap-erp/piloto-clinica.md) adiciona agenda por profissional e cobrança no mesmo Financeiro.
 
+O [núcleo operacional](docs/snap-erp/nucleo-operacional.md) reúne compras, vendas e estoque com contas a pagar/receber, baixas e estornos no caixa.
+
 ## Base Open ERP
 
 [README TO ENGLISH SPEAKERS](https://github.com/Purple-Stock/open-erp/blob/main/README-english-version.MD)
