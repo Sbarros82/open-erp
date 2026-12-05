@@ -61,6 +61,13 @@ Rails.application.routes.draw do
   post 'education/enrollments', to: 'education/pilot#create_enrollment', as: :education_enrollments
   patch 'education/enrollments/:id/confirm', to: 'education/pilot#confirm', as: :confirm_education_enrollment
 
+  get 'clinic', to: 'clinic/pilot#index', as: :clinic
+  post 'clinic/professionals', to: 'clinic/pilot#create_professional', as: :clinic_professionals
+  post 'clinic/procedures', to: 'clinic/pilot#create_procedure', as: :clinic_procedures
+  post 'clinic/appointments', to: 'clinic/pilot#create_appointment', as: :clinic_appointments
+  patch 'clinic/appointments/:id/complete', to: 'clinic/pilot#complete', as: :complete_clinic_appointment
+  patch 'clinic/appointments/:id/cancel', to: 'clinic/pilot#cancel', as: :cancel_clinic_appointment
+
   namespace :finance do
     resources :receivables, only: :index do
       patch :pay, on: :member

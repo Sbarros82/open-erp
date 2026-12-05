@@ -5,6 +5,8 @@
 
 O Snap ERP adapta a base Open ERP para micro e pequenas empresas. O [piloto modular](docs/snap-erp/piloto-modular.md) inclui Educação opcional, parcelas de matrícula e baixa manual no Financeiro.
 
+O [piloto de Clínica](docs/snap-erp/piloto-clinica.md) adiciona agenda por profissional e cobrança no mesmo Financeiro.
+
 ## Base Open ERP
 
 [README TO ENGLISH SPEAKERS](https://github.com/Purple-Stock/open-erp/blob/main/README-english-version.MD)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_05_000500) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_001700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -130,6 +130,47 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_000500) do
     t.index ["account_id"], name: "index_categories_on_account_id"
   end
 
+  create_table "clinic_appointments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "professional_id", null: false
+    t.bigint "procedure_id", null: false
+    t.bigint "customer_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.bigint "price_cents", null: false
+    t.datetime "completed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "starts_at"], name: "index_clinic_appointments_daily_schedule"
+    t.index ["account_id"], name: "index_clinic_appointments_on_account_id"
+    t.index ["customer_id"], name: "index_clinic_appointments_on_customer_id"
+    t.index ["procedure_id"], name: "index_clinic_appointments_on_procedure_id"
+    t.index ["professional_id", "starts_at", "ends_at"], name: "index_clinic_appointments_professional_slot"
+    t.index ["professional_id"], name: "index_clinic_appointments_on_professional_id"
+    t.check_constraint "completed_at IS NULL OR cancelled_at IS NULL", name: "clinic_appointments_valid_status"
+    t.check_constraint "ends_at > starts_at AND price_cents > 0", name: "clinic_appointments_valid_slot"
+  end
+
+  create_table "clinic_procedures", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.integer "duration_minutes", null: false
+    t.bigint "price_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_procedures_on_account_id"
+    t.check_constraint "duration_minutes >= 5 AND duration_minutes <= 480 AND price_cents > 0", name: "clinic_procedures_valid_duration_and_price"
+  end
+
+  create_table "clinic_professionals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_professionals_on_account_id"
+  end
+
   create_table "customers", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -201,12 +242,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_000500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "due_on"], name: "index_finance_receivables_due"
-    t.index ["account_id"], name: "index_finance_receivables_on_account_id"
     t.index ["account_id", "source_key", "installment_number"], name: "index_finance_receivables_source", unique: true
+    t.index ["account_id"], name: "index_finance_receivables_on_account_id"
     t.index ["customer_id"], name: "index_finance_receivables_on_customer_id"
     t.index ["paid_by_id"], name: "index_finance_receivables_on_paid_by_id"
-    t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_receivables_valid_amount"
     t.check_constraint "(paid_at IS NULL) = (paid_by_id IS NULL)", name: "finance_receivables_payment_audit"
+    t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_receivables_valid_amount"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -652,6 +693,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_05_000500) do
   add_foreign_key "accounts", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "clinic_appointments", "accounts"
+  add_foreign_key "clinic_appointments", "clinic_procedures", column: "procedure_id"
+  add_foreign_key "clinic_appointments", "clinic_professionals", column: "professional_id"
+  add_foreign_key "clinic_appointments", "customers"
+  add_foreign_key "clinic_procedures", "accounts"
+  add_foreign_key "clinic_professionals", "accounts"
   add_foreign_key "education_cohorts", "accounts"
   add_foreign_key "education_enrollments", "accounts"
   add_foreign_key "education_enrollments", "customers"

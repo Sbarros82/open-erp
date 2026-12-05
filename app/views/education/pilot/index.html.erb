@@ -49,7 +49,7 @@
         <td><%= number_to_currency(BigDecimal(enrollment.total_cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') %></td>
         <td><%= enrollment.confirmed_at? ? 'Confirmada' : 'Rascunho' %></td>
         <td><% if enrollment.confirmed_at? %>
-          <%= link_to 'Ver financeiro', finance_receivables_path %>
+          <%= link_to 'Ver financeiro', finance_receivables_path(source: enrollment.source_key) %>
         <% else %>
           <%= button_to 'Confirmar matrícula', confirm_education_enrollment_path(enrollment), method: :patch, class: 'btn btn-primary btn-sm' %>
         <% end %></td></tr>

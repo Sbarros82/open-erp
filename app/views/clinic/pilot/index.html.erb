@@ -1,0 +1,81 @@
+<div class="section-header"><h1>Clínica</h1></div>
+<p>Agenda administrativa de procedimentos. A cobrança só é gerada ao concluir o atendimento.</p>
+
+<div class="card"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-2">Agenda de <%= @day.strftime('%d/%m/%Y') %></h2>
+    <%= form_with url: clinic_path, method: :get, local: true, class: 'form-inline mb-2' do %>
+      <%= label_tag :day, 'Data', class: 'mr-2' %>
+      <%= date_field_tag :day, @day.iso8601, required: true, class: 'form-control mr-2' %>
+      <%= submit_tag 'Ver agenda', class: 'btn btn-primary' %>
+    <% end %>
+  </div>
+  <% if @appointments.empty? %>
+    <p>Nenhum atendimento agendado para esta data.</p>
+  <% else %>
+    <div class="table-responsive"><table class="table snap-receivables-table">
+      <thead><tr><th>Horário</th><th>Cliente</th><th>Procedimento</th><th>Profissional</th><th>Situação</th><th>Ações</th></tr></thead>
+      <tbody><% @appointments.each do |appointment| %>
+        <tr>
+          <td><%= appointment.starts_at.strftime('%H:%M') %> até <%= appointment.ends_at.strftime('%H:%M') %></td>
+          <td><%= appointment.customer.name %></td>
+          <td><%= appointment.procedure.name %></td>
+          <td><%= appointment.professional.name %></td>
+          <td><%= appointment.status_label %></td>
+          <td>
+            <% if appointment.completed_at? %>
+              <%= link_to 'Ver cobrança', finance_receivables_path(source: appointment.source_key) %>
+            <% elsif !appointment.cancelled_at? %>
+              <% if appointment.starts_at <= Time.current %>
+                <%= button_to 'Concluir', complete_clinic_appointment_path(appointment), method: :patch,
+                              class: 'btn btn-primary btn-sm mb-1',
+                              form: { data: { turbo_confirm: 'Concluir o atendimento e gerar a cobrança?' } } %>
+              <% end %>
+              <%= button_to 'Cancelar', cancel_clinic_appointment_path(appointment), method: :patch,
+                            class: 'btn btn-outline-secondary btn-sm',
+                            form: { data: { turbo_confirm: 'Cancelar este agendamento?' } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %></tbody>
+    </table></div>
+  <% end %>
+</div></div>
+
+<div class="row">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Agendar atendimento</h2>
+      <%= render 'shared/snap_form_errors', record: @appointment %>
+      <% if @professionals.empty? || @procedures.empty? || @customers.empty? %>
+        <p>Cadastre um profissional, um procedimento e um <%= link_to 'cliente', customers_path %> para agendar.</p>
+      <% else %>
+        <%= form_with model: @appointment, scope: :appointment, url: clinic_appointments_path(day: @day), local: true do |f| %>
+          <div class="form-group"><%= f.label :customer_id, 'Cliente' %><%= f.collection_select :customer_id, @customers, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :professional_id, 'Profissional' %><%= f.collection_select :professional_id, @professionals, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :procedure_id, 'Procedimento' %><%= f.collection_select :procedure_id, @procedures, :id, :name, { include_blank: true }, required: true, class: 'form-control' %></div>
+          <div class="form-group"><%= f.label :starts_at, 'Data e hora de início' %><%= f.datetime_local_field :starts_at, value: @appointment.starts_at&.strftime('%Y-%m-%dT%H:%M'), required: true, class: 'form-control' %></div>
+          <%= f.submit 'Agendar', class: 'btn btn-primary' %>
+        <% end %>
+      <% end %>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Cadastros da clínica</h2>
+      <%= render 'shared/snap_form_errors', record: @professional %>
+      <%= form_with model: @professional, scope: :professional, url: clinic_professionals_path(day: @day), local: true do |f| %>
+        <div class="form-group"><%= f.label :name, 'Nome do profissional' %><%= f.text_field :name, required: true, maxlength: 120, class: 'form-control' %></div>
+        <%= f.submit 'Cadastrar profissional', class: 'btn btn-outline-primary' %>
+      <% end %>
+      <hr>
+      <%= render 'shared/snap_form_errors', record: @procedure %>
+      <%= form_with model: @procedure, scope: :procedure, url: clinic_procedures_path(day: @day), local: true do |f| %>
+        <div class="form-group"><%= f.label :name, 'Nome do procedimento' %><%= f.text_field :name, required: true, maxlength: 120, class: 'form-control' %></div>
+        <div class="form-group"><%= f.label :duration_minutes, 'Duração em minutos' %><%= f.number_field :duration_minutes, required: true, min: 5, max: 480, class: 'form-control' %></div>
+        <div class="form-group"><%= f.label :amount, 'Valor (R$)' %><%= f.text_field :amount, value: @amount, required: true, inputmode: 'decimal', placeholder: '150,00', class: 'form-control' %></div>
+        <%= f.submit 'Cadastrar procedimento', class: 'btn btn-outline-primary' %>
+      <% end %>
+    </div></div>
+  </div>
+</div>

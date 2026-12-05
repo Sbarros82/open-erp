@@ -1,6 +1,7 @@
 <div class="section-header"><h1>Contas a receber</h1></div>
 <div class="card"><div class="card-body">
   <% brl = ->(cents) { number_to_currency(BigDecimal(cents) / 100, unit: 'R$ ', separator: ',', delimiter: '.') } %>
+  <% if @source %><p>Mostrando cobranças deste lançamento. <%= link_to 'Ver todas', finance_receivables_path %></p><% end %>
   <p><strong>Em aberto:</strong> <%= brl.call(@outstanding_cents) %> · <strong>Recebido:</strong> <%= brl.call(@paid_cents) %></p>
   <% if @receivables.empty? %><p>Nenhuma parcela cadastrada.</p><% end %>
   <div class="table-responsive"><table class="table snap-receivables-table">
@@ -9,10 +10,10 @@
       <tr>
         <td><%= receivable.customer.name %></td><td><%= receivable.description %></td>
         <td><%= receivable.installment_number %></td><td><%= receivable.due_on.strftime('%d/%m/%Y') %></td>
-        <td><%= brl.call(receivable.amount_cents) %></td>
+        <td class="text-nowrap"><%= brl.call(receivable.amount_cents) %></td>
         <td><%= receivable.paid_at? ? "Recebido em #{receivable.paid_at.strftime('%d/%m/%Y')}" : (receivable.due_on < Date.current ? 'Vencida' : 'Em aberto') %></td>
         <td><% unless receivable.paid_at? %>
-          <%= button_to 'Dar baixa', pay_finance_receivable_path(receivable), method: :patch, class: 'btn btn-primary btn-sm', form: { data: { turbo_confirm: 'Confirmar o recebimento integral desta parcela?' } } %>
+          <%= button_to 'Dar baixa', pay_finance_receivable_path(receivable, source: @source), method: :patch, class: 'btn btn-primary btn-sm text-nowrap', form: { data: { turbo_confirm: 'Confirmar o recebimento integral desta parcela?' } } %>
         <% end %></td>
       </tr>
     <% end %></tbody>
