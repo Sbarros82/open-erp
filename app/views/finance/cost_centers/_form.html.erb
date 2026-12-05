@@ -1,0 +1,10 @@
+<%= form_with model: @cost_center, url: (@cost_center.persisted? ? finance_cost_center_path(@cost_center) : finance_cost_centers_path), scope: :finance_cost_center, data: { turbo: false } do |f| %>
+  <%= render 'finance/shared/errors', record: @cost_center %>
+  <div class="row">
+    <div class="col-md-2 mb-3"><%= f.label :code, 'Código', class: 'form-label' %><%= f.text_field :code, class: 'form-control' %></div>
+    <div class="col-md-6 mb-3"><%= f.label :name, 'Nome', class: 'form-label' %><%= f.text_field :name, class: 'form-control' %></div>
+    <div class="col-md-4 mb-3"><%= f.label :active, 'Situação', class: 'form-label' %><%= f.select :active, [['Ativo', true], ['Inativo', false]], {}, class: 'form-select' %></div>
+  </div>
+  <%= f.submit 'Salvar', class: 'btn btn-primary' %>
+  <%= link_to 'Cancelar', finance_cost_centers_path, class: 'btn btn-light' %>
+<% end %>

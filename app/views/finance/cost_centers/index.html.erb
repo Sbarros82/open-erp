@@ -1,0 +1,27 @@
+<%= render 'finance/shared/header', title: 'Centros de custo',
+           subtitle: 'Separe resultados por unidade ou operação (ex.: Procedimentos, Estética, Administrativo).',
+           actions: capture { link_to('Novo centro de custo', new_finance_cost_center_path, class: 'btn btn-primary') } %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <table class="table table-sm table-hover align-middle">
+      <thead><tr><th>Código</th><th>Nome</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+      <tbody>
+        <% @cost_centers.each do |cc| %>
+          <tr>
+            <td><%= cc.code %></td>
+            <td><%= cc.name %></td>
+            <td><%= cc.active? ? 'Ativo' : tag.span('Inativo', class: 'text-muted') %></td>
+            <td class="text-end">
+              <%= link_to icon('fas fa-pencil-alt'), edit_finance_cost_center_path(cc), class: 'btn btn-sm btn-outline-secondary', title: 'Editar' %>
+              <%= link_to icon('fas fa-trash'), finance_cost_center_path(cc), class: 'btn btn-sm btn-outline-danger', title: 'Excluir',
+                          data: { turbo_method: :delete, turbo_confirm: "Excluir #{cc.label}?" } %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @cost_centers.empty? %>
+          <tr><td colspan="4" class="text-center text-muted py-4">Nenhum centro de custo. O plano de contas padrão já cria três.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div></div>
+</div>

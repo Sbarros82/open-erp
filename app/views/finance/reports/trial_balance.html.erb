@@ -1,0 +1,44 @@
+<%= render 'finance/shared/header', title: 'Balancete de verificação',
+           subtitle: 'Saldo anterior, débitos, créditos e saldo atual de cada conta no período.' %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <%= period_filter(finance_trial_balance_path) do %>
+      <div class="col-auto form-check ms-2 mb-2">
+        <%= check_box_tag :all, '1', params[:all] == '1', class: 'form-check-input', id: 'all' %>
+        <label class="form-check-label" for="all">Mostrar contas sem saldo</label>
+      </div>
+    <% end %>
+
+    <% totals = @trial_balance.totals %>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="<%= @trial_balance.balanced? ? 'text-success' : 'text-danger' %> small">
+        <%= @trial_balance.balanced? ? '✔ Débitos e créditos do período batem' : '✖ Débitos e créditos do período não batem' %>
+        (<%= brl(totals[:debit]) %> × <%= brl(totals[:credit]) %>)
+      </span>
+      <%= link_to 'Exportar CSV', finance_trial_balance_path(format: :csv, from: period_from, to: period_to, all: params[:all]), class: 'btn btn-sm btn-outline-secondary', data: { turbo: false } %>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Código</th><th>Conta</th><th class="text-end">Saldo anterior</th><th class="text-end">Débitos</th><th class="text-end">Créditos</th><th class="text-end">Saldo atual</th></tr></thead>
+        <tbody>
+          <% @rows.each do |r| %>
+            <tr class="<%= 'fw-bold table-light' unless r.account.analytic? %>">
+              <td class="text-nowrap"><%= r.account.code %></td>
+              <td style="padding-left: <%= 8 + (r.account.level - 1) * 16 %>px">
+                <%= r.account.analytic? ? link_to(r.account.name, finance_ledger_path(chart_account_id: r.account.id, from: period_from, to: period_to), class: 'text-reset') : r.account.name %>
+              </td>
+              <td class="text-end"><%= balance_cell(r.opening) %></td>
+              <td class="text-end"><%= amount_cell(r.debit) %></td>
+              <td class="text-end"><%= amount_cell(r.credit) %></td>
+              <td class="text-end"><%= balance_cell(r.closing) %></td>
+            </tr>
+          <% end %>
+          <% if @rows.empty? %>
+            <tr><td colspan="6" class="text-center text-muted py-4">Sem movimentos no período.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted small mb-0">Saldos na natureza da conta: devedora para ativo e despesas, credora para passivo, patrimônio líquido e receitas. Valor negativo indica saldo invertido.</p>
+  </div></div>
+</div>

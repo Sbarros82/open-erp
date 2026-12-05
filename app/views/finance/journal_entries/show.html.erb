@@ -1,0 +1,42 @@
+<%= render 'finance/shared/header', title: "Lançamento nº #{@entry.number}",
+           subtitle: "#{l(@entry.date)} · Lote #{@entry.lot_label} · #{@entry.status_label}",
+           actions: capture {
+             safe_join([
+               (link_to('Editar', edit_finance_journal_entry_path(@entry), class: 'btn btn-outline-primary') if @entry.editable?),
+               (button_to('Estornar', reverse_finance_journal_entry_path(@entry), class: 'btn btn-outline-danger',
+                          form: { data: { turbo: false }, onsubmit: "return confirm('Gerar o lançamento de estorno com data de hoje?')" }) if @entry.reversible?),
+               link_to('Voltar', finance_journal_entries_path, class: 'btn btn-light')
+             ].compact)
+           } %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <h6 class="mb-3"><%= @entry.description %></h6>
+    <% if @entry.reversal_of %>
+      <div class="alert alert-light">Estorno do <%= link_to "lançamento nº #{@entry.reversal_of.number}", finance_journal_entry_path(@entry.reversal_of) %>.</div>
+    <% end %>
+    <% if @entry.reversal %>
+      <div class="alert alert-warning">Estornado pelo <%= link_to "lançamento nº #{@entry.reversal.number}", finance_journal_entry_path(@entry.reversal) %>.</div>
+    <% end %>
+    <% if @entry.source %>
+      <div class="alert alert-light">Gerado automaticamente por: <%= @entry.source.model_name.human %> <%= @entry.source.try(:name) || "##{@entry.source_id}" %>.</div>
+    <% end %>
+    <table class="table table-sm">
+      <thead><tr><th>Conta</th><th>Centro de custo</th><th>Complemento</th><th class="text-end">Débito</th><th class="text-end">Crédito</th></tr></thead>
+      <tbody>
+        <% @entry.lines.includes(:chart_account, :cost_center).each do |line| %>
+          <tr>
+            <td><%= link_to line.chart_account.label, finance_ledger_path(chart_account_id: line.chart_account_id, from: @entry.date.beginning_of_month, to: @entry.date.end_of_month) %></td>
+            <td><%= line.cost_center&.name %></td>
+            <td><%= line.memo %></td>
+            <td class="text-end"><%= amount_cell(line.debit) %></td>
+            <td class="text-end"><%= amount_cell(line.credit) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold"><td colspan="3">Totais</td><td class="text-end"><%= amount_cell(@entry.total_debit) %></td><td class="text-end"><%= amount_cell(@entry.total_credit) %></td></tr>
+      </tfoot>
+    </table>
+    <div class="text-muted small">Registrado <%= l(@entry.created_at, format: :short) %><%= " por #{@entry.user.email}" if @entry.user %>.</div>
+  </div></div>
+</div>

@@ -1,0 +1,15 @@
+<%= form_tag path, method: :get, class: 'row g-2 align-items-end mb-3', data: { turbo: false } do %>
+  <% extra.each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+  <div class="col-auto">
+    <label class="form-label mb-1">De</label>
+    <%= date_field_tag :from, period_from, class: 'form-control' %>
+  </div>
+  <div class="col-auto">
+    <label class="form-label mb-1">Até</label>
+    <%= date_field_tag :to, period_to, class: 'form-control' %>
+  </div>
+  <%= yield if block_given? %>
+  <div class="col-auto">
+    <%= submit_tag 'Filtrar', class: 'btn btn-primary', name: nil %>
+  </div>
+<% end %>

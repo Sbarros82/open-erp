@@ -1,0 +1,41 @@
+<%= render 'finance/shared/header', title: 'Lançamentos contábeis',
+           subtitle: 'Diário em partidas dobradas. Lançamentos não são apagados: correções são feitas por estorno.',
+           actions: capture { link_to('Novo lançamento', new_finance_journal_entry_path, class: 'btn btn-primary') } %>
+<div class="section-body">
+  <div class="card"><div class="card-body">
+    <%= period_filter(finance_journal_entries_path) do %>
+      <div class="col-md-4">
+        <label class="form-label mb-1">Histórico contém</label>
+        <%= text_field_tag :q, params[:q], class: 'form-control' %>
+      </div>
+    <% end %>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle">
+        <thead>
+          <tr><th>Nº</th><th>Data</th><th>Lote</th><th>Histórico</th><th>Contas</th><th class="text-end">Valor</th><th>Situação</th></tr>
+        </thead>
+        <tbody>
+          <% @entries.each do |e| %>
+            <tr>
+              <td><%= link_to e.number, finance_journal_entry_path(e) %></td>
+              <td class="text-nowrap"><%= l(e.date) %></td>
+              <td class="text-nowrap"><%= e.lot %></td>
+              <td><%= link_to e.description, finance_journal_entry_path(e), class: 'text-reset' %></td>
+              <td class="small text-muted">
+                <% e.lines.each do |line| %>
+                  <div><%= line.side %> <%= line.chart_account.code %> <%= line.chart_account.name %></div>
+                <% end %>
+              </td>
+              <td class="text-end text-nowrap"><%= brl(e.total_debit) %></td>
+              <td><span class="badge <%= e.status == 'posted' ? 'bg-success' : 'bg-secondary' %>"><%= e.status_label %></span></td>
+            </tr>
+          <% end %>
+          <% if @entries.empty? %>
+            <tr><td colspan="7" class="text-center text-muted py-4">Nenhum lançamento no período.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+  </div></div>
+</div>

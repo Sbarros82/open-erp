@@ -5,6 +5,26 @@ Rails.application.routes.draw do
   # Queue administration is not a company-scoped feature.
   mount GoodJob::Engine => 'good_job' if Rails.env.development? && ENV['ENABLE_LOCAL_GOOD_JOB_DASHBOARD'] == '1'
 
+  # Snap.Erp - Financeiro e contabilidade (inspirado na organizacao SIGAFIN/SIGACTB do Protheus)
+  namespace :finance, path: 'financeiro' do
+    resources :chart_accounts, path: 'plano-de-contas', except: %i[show] do
+      post :install_template, on: :collection
+    end
+    resources :cost_centers, path: 'centros-de-custo', except: %i[show]
+    resources :bank_accounts, path: 'bancos', except: %i[show destroy]
+    resources :journal_entries, path: 'lancamentos', except: %i[destroy] do
+      post :reverse, on: :member
+    end
+    resources :accounting_periods, path: 'calendario-contabil', only: %i[index] do
+      collection do
+        post :close
+        post :reopen
+      end
+    end
+    get 'razao', to: 'reports#ledger', as: :ledger
+    get 'balancete', to: 'reports#trial_balance', as: :trial_balance
+  end
+
   resources :productions do
     collection do
       get 'missing_pieces'
