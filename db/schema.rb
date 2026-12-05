@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_05_000500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -142,6 +142,35 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
     t.index ["account_id"], name: "index_customers_on_account_id"
   end
 
+  create_table "education_cohorts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "course_name", null: false
+    t.string "name", null: false
+    t.date "starts_on"
+    t.integer "capacity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_education_cohorts_on_account_id"
+    t.check_constraint "capacity > 0", name: "education_cohorts_positive_capacity"
+  end
+
+  create_table "education_enrollments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "cohort_id", null: false
+    t.bigint "customer_id", null: false
+    t.bigint "total_cents", null: false
+    t.integer "installments", null: false
+    t.date "first_due_on", null: false
+    t.datetime "confirmed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "cohort_id", "customer_id"], name: "index_education_enrollments_identity", unique: true
+    t.index ["account_id"], name: "index_education_enrollments_on_account_id"
+    t.index ["cohort_id"], name: "index_education_enrollments_on_cohort_id"
+    t.index ["customer_id"], name: "index_education_enrollments_on_customer_id"
+    t.check_constraint "installments >= 1 AND installments <= 24 AND total_cents >= installments", name: "education_enrollments_valid_amount"
+  end
+
   create_table "features", force: :cascade do |t|
     t.string "name", null: false
     t.boolean "is_enabled", default: false, null: false
@@ -157,6 +186,27 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
     t.decimal "fixed_amount"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "finance_receivables", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "customer_id", null: false
+    t.string "source_key", null: false
+    t.string "description", null: false
+    t.integer "installment_number", null: false
+    t.bigint "amount_cents", null: false
+    t.date "due_on", null: false
+    t.datetime "paid_at"
+    t.bigint "paid_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "due_on"], name: "index_finance_receivables_due"
+    t.index ["account_id"], name: "index_finance_receivables_on_account_id"
+    t.index ["account_id", "source_key", "installment_number"], name: "index_finance_receivables_source", unique: true
+    t.index ["customer_id"], name: "index_finance_receivables_on_customer_id"
+    t.index ["paid_by_id"], name: "index_finance_receivables_on_paid_by_id"
+    t.check_constraint "amount_cents > 0 AND installment_number > 0", name: "finance_receivables_valid_amount"
+    t.check_constraint "(paid_at IS NULL) = (paid_by_id IS NULL)", name: "finance_receivables_payment_audit"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -602,6 +652,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_04_220000) do
   add_foreign_key "accounts", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "education_cohorts", "accounts"
+  add_foreign_key "education_enrollments", "accounts"
+  add_foreign_key "education_enrollments", "customers"
+  add_foreign_key "education_enrollments", "education_cohorts", column: "cohort_id"
+  add_foreign_key "finance_receivables", "accounts"
+  add_foreign_key "finance_receivables", "customers"
+  add_foreign_key "finance_receivables", "users", column: "paid_by_id"
   add_foreign_key "group_products", "groups"
   add_foreign_key "group_products", "products"
   add_foreign_key "production_products", "productions"

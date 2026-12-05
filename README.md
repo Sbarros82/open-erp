@@ -1,7 +1,11 @@
 [![Maintainability](https://api.codeclimate.com/v1/badges/08231e31f9e94ae977af/maintainability)](https://codeclimate.com/github/Purple-Stock/open-erp/maintainability)
 [![Ruby](https://github.com/Purple-Stock/open-erp/actions/workflows/main.yml/badge.svg)](https://github.com/Purple-Stock/open-erp/actions/workflows/main.yml)
 
-# OPEN ERP
+# Snap ERP
+
+O Snap ERP adapta a base Open ERP para micro e pequenas empresas. O [piloto modular](docs/snap-erp/piloto-modular.md) inclui Educação opcional, parcelas de matrícula e baixa manual no Financeiro.
+
+## Base Open ERP
 
 [README TO ENGLISH SPEAKERS](https://github.com/Purple-Stock/open-erp/blob/main/README-english-version.MD)
 
