@@ -1,6 +1,8 @@
 <div class="section-header"><h1>Educação</h1></div>
 <p>Cadastre uma turma, selecione um aluno já cadastrado em Clientes e confirme a matrícula para gerar as parcelas.</p>
 
+<div class="row">
+  <div class="col-lg-6">
 <div class="card"><div class="card-body">
   <h2 class="h5">Nova turma</h2>
   <%= render 'shared/snap_form_errors', record: @cohort %>
@@ -16,7 +18,8 @@
     <ul><% @cohorts.each do |cohort| %><li><%= cohort.course_name %> · <%= cohort.name %> (<%= cohort.capacity %> vagas)</li><% end %></ul>
   <% end %>
 </div></div>
-
+  </div>
+  <div class="col-lg-6">
 <div class="card"><div class="card-body">
   <h2 class="h5">Nova matrícula</h2>
   <%= render 'shared/snap_form_errors', record: @enrollment %>
@@ -33,6 +36,8 @@
     <% end %>
   <% end %>
 </div></div>
+  </div>
+</div>
 
 <div class="card"><div class="card-body">
   <h2 class="h5">Matrículas</h2>
