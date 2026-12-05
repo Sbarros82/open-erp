@@ -1,0 +1,89 @@
+<% cents = ->(v) { v ? brl(BigDecimal(v) / 100) : '—' } %>
+<%= render 'finance/shared/header', title: @quotation.label,
+           subtitle: "#{@quotation.status_label} · respostas até #{l(@quotation.respond_by)}#{' · criada automaticamente pelo estoque mínimo' if @quotation.origin == 'auto'}",
+           actions: capture {
+             safe_join([
+               (button_to('Enviar aos fornecedores', send_invites_purchasing_quotation_path(@quotation), class: 'btn btn-primary',
+                          form: { data: { turbo: false } }) if @quotation.open? && @quotation.invites.any?(&->(i) { i.sent_at.nil? })),
+               (button_to('Cancelar cotação', cancel_purchasing_quotation_path(@quotation), class: 'btn btn-outline-danger',
+                          form: { data: { turbo: false }, onsubmit: "return confirm('Cancelar esta cotação?')" }) if @quotation.open?),
+               link_to('Voltar', purchasing_quotations_path, class: 'btn btn-light')
+             ].compact)
+           } %>
+<div class="section-body">
+  <% if @quotation.purchase_document %>
+    <div class="alert alert-success">Aprovada para <strong><%= @quotation.awarded_invite.supplier.name %></strong>:
+      <%= link_to "Compra ##{@quotation.purchase_document.id}", operations_document_path(kind: 'purchase', id: @quotation.purchase_document) %> (confirme o recebimento para gerar estoque e contas a pagar).</div>
+  <% end %>
+
+  <div class="card"><div class="card-body">
+    <h6>Comparativo</h6>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr><th>Item</th><th class="text-end">Qtd.</th>
+            <% @quotation.invites.each do |inv| %><th class="text-end"><%= inv.supplier.name %></th><% end %></tr>
+        </thead>
+        <tbody>
+          <% @quotation.items.each do |item| %>
+            <tr><td><%= item.product.name %></td><td class="text-end"><%= item.quantity %></td>
+              <% @quotation.invites.each do |inv| %>
+                <% price = inv.price_for(item)&.unit_price_cents %>
+                <% price = nil unless inv.responded? %>
+                <td class="text-end <%= 'table-success fw-bold' if price && price == @quotation.best_prices[item.id] %>">
+                  <%= inv.responded? ? (price ? cents.call(price) : 'não fornece') : '' %></td>
+              <% end %></tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr class="fw-bold"><td colspan="2">Total</td>
+            <% @quotation.invites.each do |inv| %><td class="text-end"><% total = inv.total_cents %><%= inv.responded? ? cents.call(total) : '' %>
+              <% if inv.responded? && inv.quoted_items_count < @quotation.items.size %><div class="small text-warning fw-normal"><%= inv.quoted_items_count %> de <%= @quotation.items.size %> itens</div><% end %></td><% end %></tr>
+          <tr><td colspan="2" class="text-muted small">Entrega / pagamento</td>
+            <% @quotation.invites.each do |inv| %><td class="text-end small"><%= [inv.delivery_days && "#{inv.delivery_days} dias", inv.payment_terms].compact.join(' · ') %></td><% end %></tr>
+          <tr><td colspan="2"></td>
+            <% @quotation.invites.each do |inv| %><td class="text-end">
+              <% if @quotation.open? && inv.responded? %>
+                <%= button_to 'Aprovar', award_purchasing_quotation_path(@quotation, invite_id: inv.id), class: 'btn btn-sm btn-success',
+                              form: { data: { turbo: false }, onsubmit: "return confirm('Aprovar a cotação de #{j inv.supplier.name} e criar a compra?')" } %>
+              <% end %></td><% end %></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h6>Fornecedores</h6>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Fornecedor</th><th>Situação</th><th>Link de resposta</th></tr></thead>
+      <tbody>
+        <% @quotation.invites.each do |inv| %>
+          <tr>
+            <td><%= inv.supplier.name %><div class="small text-muted"><%= inv.supplier.email.presence || 'sem e-mail: envie o link pelo WhatsApp' %></div></td>
+            <td class="small"><%= if inv.responded? then "Respondeu em #{l(inv.responded_at, format: :short)}"
+                                  elsif inv.viewed_at then 'Abriu o link'
+                                  elsif inv.sent_at then "Enviado em #{l(inv.sent_at, format: :short)}"
+                                  else 'Ainda não enviado' end %></td>
+            <td style="max-width: 360px">
+              <% if inv.sent_at && @quotation.status == 'sent' %>
+                <% url = supplier_quote_url(token: inv.token) %>
+                <div class="input-group input-group-sm">
+                  <input type="text" class="form-control" value="<%= url %>" readonly onclick="this.select()">
+                  <%= link_to 'WhatsApp', "https://wa.me/?text=#{ERB::Util.url_encode("Olá! Segue nosso pedido de cotação nº #{@quotation.number}: #{url}")}",
+                              class: 'btn btn-outline-success', target: '_blank', rel: 'noopener' %>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @quotation.open? && @suppliers.any? %>
+      <%= form_with url: add_suppliers_purchasing_quotation_path(@quotation), local: true, data: { turbo: false }, class: 'row g-2 align-items-end' do %>
+        <div class="col-md-9"><label class="form-label mb-1">Incluir fornecedores</label>
+          <%= select_tag 'supplier_ids[]', options_from_collection_for_select(@suppliers, :id, :name), multiple: true, size: [@suppliers.size, 6].min, class: 'form-select' %></div>
+        <div class="col-md-3"><%= submit_tag 'Incluir', class: 'btn btn-outline-primary w-100' %></div>
+      <% end %>
+    <% end %>
+  </div></div>
+</div>

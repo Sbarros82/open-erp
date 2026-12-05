@@ -7,6 +7,13 @@ pt-BR:
       finance/journal_entry: Lançamento contábil
       finance/journal_line: Linha do lançamento
       finance/accounting_period: Período contábil
+      finance/cash_entry: Baixa do caixa
+      finance/statement_line: Linha do extrato
+      finance/bank_statement: Extrato bancário
+      finance/posting_rule: Lançamento padrão
+      finance/reconciliation_rule: Regra de conciliação
+      purchasing/quotation: Cotação
+      purchasing/quotation_invite: Convite de cotação
     attributes:
       finance/chart_account:
         code: Código

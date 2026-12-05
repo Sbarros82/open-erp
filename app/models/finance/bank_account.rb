@@ -18,6 +18,7 @@ module Finance
     validate :chart_account_must_be_analytic_asset
 
     before_validation :ensure_chart_account, on: :create
+    after_save :keep_single_settlement_default, if: -> { saved_change_to_settlement_default? && settlement_default? }
     after_create :post_opening_balance
 
     scope :ordered, -> { order(:name) }
@@ -36,6 +37,10 @@ module Finance
     end
 
     private
+
+    def keep_single_settlement_default
+      self.class.where.not(id: id).where(settlement_default: true).update_all(settlement_default: false)
+    end
 
     def ensure_chart_account
       return if chart_account_id.present? || name.blank?

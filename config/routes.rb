@@ -21,6 +21,23 @@ Rails.application.routes.draw do
         post :reopen
       end
     end
+    resources :posting_rules, path: 'lancamento-padrao', only: %i[index] do
+      patch :update_all, on: :collection
+    end
+    resources :reconciliations, path: 'conciliacao', only: %i[index] do
+      collection do
+        post :import
+        post :confirm_strong
+        post :create_rule
+      end
+      member do
+        post :match
+        post :post_entry
+        post :ignore
+        post :undo
+        delete :destroy_rule
+      end
+    end
     get 'razao', to: 'reports#ledger', as: :ledger
     get 'balancete', to: 'reports#trial_balance', as: :trial_balance
   end
@@ -97,6 +114,22 @@ Rails.application.routes.draw do
   post 'clinic/appointments', to: 'clinic/pilot#create_appointment', as: :clinic_appointments
   patch 'clinic/appointments/:id/complete', to: 'clinic/pilot#complete', as: :complete_clinic_appointment
   patch 'clinic/appointments/:id/cancel', to: 'clinic/pilot#cancel', as: :cancel_clinic_appointment
+
+  namespace :purchasing, path: 'compras' do
+    resources :quotations, path: 'cotacoes', only: %i[index new create show] do
+      post :check_reorder, on: :collection
+      member do
+        post :add_suppliers
+        post :send_invites
+        post :award
+        post :cancel
+      end
+    end
+    get 'estoque-minimo', to: 'reorder_points#index', as: :reorder_points
+    patch 'estoque-minimo', to: 'reorder_points#update_all', as: :update_all_reorder_points
+  end
+  get 'cotacao/:token', to: 'purchasing/supplier_quotes#show', as: :supplier_quote
+  patch 'cotacao/:token', to: 'purchasing/supplier_quotes#update'
 
   namespace :operations do
     get :inventory, to: 'inventory#index'

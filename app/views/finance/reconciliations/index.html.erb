@@ -1,0 +1,123 @@
+<%= render 'finance/shared/header', title: 'Conciliação bancária',
+           subtitle: 'Importe o extrato OFX do banco. O sistema casa cada linha com as baixas e os títulos em aberto e lança tarifas por regra.' %>
+<div class="section-body">
+  <% if @bank_accounts.none? %>
+    <div class="alert alert-warning">Cadastre uma conta em <%= link_to 'Bancos e caixas', finance_bank_accounts_path %> para conciliar.</div>
+  <% else %>
+    <div class="card"><div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <%= form_with url: finance_reconciliations_path, method: :get, local: true do %>
+            <label class="form-label mb-1">Banco</label>
+            <%= select_tag :bank_account_id, options_for_select(@bank_accounts.map { |b| [b.name, b.id] }, @bank_account&.id),
+                           class: 'form-select', onchange: 'this.form.submit()' %>
+          <% end %>
+        </div>
+        <div class="col-md-5">
+          <%= form_with url: import_finance_reconciliations_path, multipart: true, local: true, data: { turbo: false } do %>
+            <%= hidden_field_tag :bank_account_id, @bank_account&.id %>
+            <label class="form-label mb-1">Extrato OFX</label>
+            <div class="input-group">
+              <%= file_field_tag :file, accept: '.ofx,.OFX', class: 'form-control', required: true %>
+              <%= submit_tag 'Importar', class: 'btn btn-primary' %>
+            </div>
+          <% end %>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <div class="text-muted small">Saldo contábil do banco hoje</div>
+          <div class="h5 mb-0"><%= brl(@bank_account.balance) %></div>
+          <% if @last_statement&.ledger_balance_cents %>
+            <div class="text-muted small">Saldo no último extrato (<%= l(@last_statement.ends_on) if @last_statement.ends_on %>):
+              <strong><%= brl(BigDecimal(@last_statement.ledger_balance_cents) / 100) %></strong></div>
+          <% end %>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <ul class="nav nav-pills">
+          <% Finance::StatementLine::STATUSES.each do |key, label| %>
+            <li class="nav-item"><%= link_to "#{label} (#{@counts[key].to_i})", finance_reconciliations_path(bank_account_id: @bank_account.id, status: key),
+                                             class: "nav-link #{'active' if key == @status}" %></li>
+          <% end %>
+        </ul>
+        <% if @status == 'pending' && @suggestions.values.any?(&:strong) %>
+          <%= button_to 'Confirmar sugestões fortes', confirm_strong_finance_reconciliations_path(bank_account_id: @bank_account.id),
+                        class: 'btn btn-success', form: { data: { turbo: false }, onsubmit: "return confirm('Conciliar todas as linhas com sugestão forte?')" } %>
+        <% end %>
+      </div>
+
+      <% if @lines.empty? %>
+        <p class="text-muted mb-0">Nenhuma linha <%= Finance::StatementLine::STATUSES[@status].downcase %>.</p>
+      <% else %>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Data</th><th>Histórico do extrato</th><th class="text-end">Valor</th><th style="min-width: 420px"><%= @status == 'pending' ? 'O que fazer' : 'Resultado' %></th></tr></thead>
+            <tbody>
+              <% @lines.each do |line| %>
+                <tr>
+                  <td class="text-nowrap"><%= l(line.posted_on) %></td>
+                  <td><%= line.name %><% if line.memo.present? && line.memo != line.name %><div class="text-muted small"><%= line.memo %></div><% end %></td>
+                  <td class="text-end text-nowrap <%= line.credit? ? 'text-success' : 'text-danger' %>"><%= brl(line.amount) %></td>
+                  <td>
+                    <% if line.status == 'pending' %>
+                      <% matcher = @suggestions[line.id]; strong = matcher.strong %>
+                      <% if matcher.candidates.any? %>
+                        <%= form_with url: match_finance_reconciliation_path(line, status: @status), local: true, data: { turbo: false }, class: 'd-flex gap-2 mb-1' do %>
+                          <%= select_tag :candidate, options_for_select(matcher.candidates.map { |c| [c.label, c.key] }, strong&.key), class: 'form-select form-select-sm' %>
+                          <%= submit_tag 'Conciliar', class: "btn btn-sm #{strong ? 'btn-success' : 'btn-outline-primary'}" %>
+                        <% end %>
+                        <% if strong %><div class="small text-success mb-1">Sugestão forte</div><% end %>
+                      <% else %>
+                        <div class="small text-muted mb-1">Nenhuma baixa ou título com este valor e data próxima.</div>
+                      <% end %>
+                      <div class="d-flex gap-2">
+                        <%= form_with url: post_entry_finance_reconciliation_path(line, status: @status), local: true, data: { turbo: false }, class: 'd-flex gap-2 flex-grow-1' do %>
+                          <%= select_tag :chart_account_id, options_for_select(@chart_accounts.map { |a| [a.label, a.id] }), include_blank: 'Lançar direto numa conta…', class: 'form-select form-select-sm', required: true %>
+                          <%= submit_tag 'Lançar', class: 'btn btn-sm btn-outline-secondary' %>
+                        <% end %>
+                        <%= button_to 'Ignorar', ignore_finance_reconciliation_path(line, status: @status), class: 'btn btn-sm btn-light', form: { data: { turbo: false } } %>
+                      </div>
+                    <% else %>
+                      <div class="small">
+                        <% if line.status == 'matched' && line.cash_entry %>Baixa: <%= line.cash_entry.description %>
+                        <% elsif line.status == 'posted' && line.journal_entry %><%= link_to "Lançamento nº #{line.journal_entry.number}", finance_journal_entry_path(line.journal_entry) %>
+                          <% if line.reconciliation_rule %><span class="text-muted">· regra "<%= line.reconciliation_rule.pattern %>"</span><% end %>
+                        <% else %>Ignorada<% end %>
+                        <span class="text-muted">· <%= line.reconciled_by&.first_name || line.reconciled_by&.email %> em <%= l(line.reconciled_at, format: :short) if line.reconciled_at %></span>
+                      </div>
+                      <%= button_to 'Desfazer', undo_finance_reconciliation_path(line, status: @status), class: 'btn btn-sm btn-link p-0', form: { data: { turbo: false } } %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+      <% end %>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h6>Regras automáticas</h6>
+      <p class="text-muted small">Na importação, linhas cujo histórico contém o texto são lançadas direto na conta (lote 008860).</p>
+      <table class="table table-sm">
+        <thead><tr><th>Histórico contém</th><th>Vale para</th><th>Lança em</th><th></th></tr></thead>
+        <tbody>
+          <% @rules.each do |rule| %>
+            <tr><td><code><%= rule.pattern %></code></td><td><%= rule.direction_label %></td><td><%= rule.chart_account.label %></td>
+              <td class="text-end"><%= button_to 'Remover', destroy_rule_finance_reconciliation_path(rule, bank_account_id: @bank_account.id), method: :delete,
+                                                 class: 'btn btn-sm btn-link text-danger p-0', form: { data: { turbo: false } } %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+      <%= form_with url: create_rule_finance_reconciliations_path(bank_account_id: @bank_account.id), scope: :rule, local: true, data: { turbo: false }, class: 'row g-2' do |f| %>
+        <div class="col-md-3"><%= f.text_field :pattern, class: 'form-control form-control-sm', placeholder: 'Ex.: PACOTE SERVICOS', required: true %></div>
+        <div class="col-md-2"><%= f.select :direction, Finance::ReconciliationRule::DIRECTIONS.invert, {}, class: 'form-select form-select-sm' %></div>
+        <div class="col-md-5"><%= f.select :chart_account_id, @chart_accounts.map { |a| [a.label, a.id] }, { include_blank: 'Conta' }, class: 'form-select form-select-sm', required: true %></div>
+        <div class="col-md-2"><%= f.submit 'Adicionar regra', class: 'btn btn-sm btn-outline-primary w-100' %></div>
+      <% end %>
+    </div></div>
+  <% end %>
+</div>

@@ -1,0 +1,7 @@
+Olá, <%= @invite.supplier.name %>.
+
+<%= @company %> pede sua cotação, com resposta até <%= l(@quotation.respond_by) %>:
+<% @quotation.items.each do |item| %>- <%= item.quantity %> x <%= item.product.name %>
+<% end %>
+Responda pelo link (exclusivo para sua empresa, sem cadastro):
+<%= @url %>

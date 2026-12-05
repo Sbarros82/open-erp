@@ -47,6 +47,11 @@
             <i class="fas fa-file-invoice"></i><span>Contas a pagar</span>
           <% end %>
         </li>
+        <li class="<%= 'active' if controller_path == 'finance/reconciliations' %>">
+          <%= link_to finance_reconciliations_path, class: 'nav-link' do %>
+            <i class="fas fa-exchange-alt"></i><span>Conciliação bancária</span>
+          <% end %>
+        </li>
         <li class="<%= active_nav_item('finance/cash_entries', 'index') %>">
           <%= link_to finance_cash_entries_path, class: 'nav-link' do %>
             <i class="fas fa-cash-register"></i><span>Caixa</span>
@@ -57,6 +62,11 @@
         <li class="<%= active_nav_item('operations/documents', 'index') if params[:kind] == 'purchase' %>">
           <%= link_to operations_documents_path(kind: 'purchase'), class: 'nav-link' do %>
             <i class="fas fa-truck"></i><span>Compras do ERP</span>
+          <% end %>
+        </li>
+        <li class="<%= 'active' if controller_path.start_with?('purchasing/') %>">
+          <%= link_to purchasing_quotations_path, class: 'nav-link' do %>
+            <i class="fas fa-tags"></i><span>Cotações</span>
           <% end %>
         </li>
         <li class="<%= active_nav_item('operations/documents', 'index') if params[:kind] == 'sale' %>">
@@ -79,6 +89,9 @@
           </li>
           <li class="<%= 'active' if controller_path == 'finance/reports' && action_name == 'trial_balance' %>">
             <%= link_to 'Balancete', finance_trial_balance_path, class: 'nav-link' %>
+          </li>
+          <li class="<%= 'active' if controller_path == 'finance/posting_rules' %>">
+            <%= link_to 'Lançamento padrão', finance_posting_rules_path, class: 'nav-link' %>
           </li>
           <li class="<%= 'active' if controller_path == 'finance/accounting_periods' %>">
             <%= link_to 'Calendário contábil', finance_accounting_periods_path, class: 'nav-link' %>
